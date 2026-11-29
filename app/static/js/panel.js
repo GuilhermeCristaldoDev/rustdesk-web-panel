@@ -175,26 +175,31 @@ form.addEventListener("submit", async (event) => {
 
     let response
 
-    if (dlgClient.dataset.type == "create") {
-        response = await api("/clients/", "POST", true, JSON.stringify(dados))
-    } else if (dlgClient.dataset.type == "edit"){
-        const id = dlgClient.querySelector("#f-id").value
-        response = await api(`/clients/${id}`, "PATCH", true, JSON.stringify(dados))
-    }
+    try {
+        if (dlgClient.dataset.type == "create") {
+            response = await api("/clients/", "POST", true, JSON.stringify(dados))
+        } else if (dlgClient.dataset.type == "edit"){
+            const id = dlgClient.querySelector("#f-id").value
+            response = await api(`/clients/${id}`, "PATCH", true, JSON.stringify(dados))
+        }
     
-    if (response.status === 422) {
-        showErrorForm(response)
+        if (response.status === 422) {
+            showErrorForm(response)
+        }
+
+        if (response.status === 409) {
+            showErrorForm(response, inputId)
+        }
+
+        if (response.ok) {
+            dlgClient.close()
+            getClients()
+        }   
+    } catch (error) {
+        console.log(error)
+    } finally {
+        buttonSave.disabled = false
     }
-
-    if (response.status === 409) {
-        showErrorForm(response, inputId)
-    }
-
-    if(response.ok)
-        dlgClient.close()
-        getClients()
-
-    buttonSave.disabled = false   
 })
 
 
