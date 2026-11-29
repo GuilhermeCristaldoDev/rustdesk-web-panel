@@ -96,17 +96,28 @@ table.addEventListener("click", async event => {
 
     } else if (typeButton == "edit"){
         mountEditForm(line)
+
+        dlgClient.showModal()
     }
 })
 
 function mountEditForm(client) {
+    dlgClient.dataset.type = "edit"
     dlgClient.querySelector("#dlg-titulo").textContent = "Editar Cliente"
     dlgClient.querySelector("#f-id").value = client.dataset.id
+    dlgClient.querySelector("#f-id").disabled = true
     dlgClient.querySelector("#f-nome").value = client.querySelector(".col-nome").textContent
     dlgClient.querySelector("#f-device").value = client.querySelector(".col-device").textContent
+    dlgClient.querySelector("#f-senha").required = false
     dlgClient.querySelector("#dica-senha").hidden = false
+}
 
-    dlgClient.showModal()
+function mountCreateForm() {
+    dlgClient.dataset.type = "create"
+    dlgClient.querySelector("#dlg-titulo").textContent = "Novo cliente"
+    dlgClient.querySelector("#f-id").disabled = false
+    dlgClient.querySelector("#f-senha").required = true
+    dlgClient.querySelector("#dica-senha").hidden = true
 }
 
 dlgExclude.addEventListener("click", async event => {
@@ -141,6 +152,8 @@ dlgExclude.addEventListener("click", async event => {
 })
 
 newClientButton.addEventListener("click", () => {
+    mountCreateForm()
+    
     dlgClient.showModal()
 })
 
@@ -160,7 +173,14 @@ form.addEventListener("submit", async (event) => {
 
     const dados = Object.fromEntries(new FormData(form))
 
-    const response = await api("/clients/", "POST", true, JSON.stringify(dados))
+    let response
+
+    if (dlgClient.dataset.type == "create") {
+        response = await api("/clients/", "POST", true, JSON.stringify(dados))
+    } else if (dlgClient.dataset.type == "edit"){
+        const id = dlgClient.querySelector("#f-id").value
+        response = await api(`/clients/${id}`, "PATCH", true, JSON.stringify(dados))
+    }
     
     if (response.status === 422) {
         showErrorForm(response)
@@ -176,6 +196,7 @@ form.addEventListener("submit", async (event) => {
 
     buttonSave.disabled = false   
 })
+
 
 buttonLogout.addEventListener("click", async () => {
     try{ 
