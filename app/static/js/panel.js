@@ -107,7 +107,8 @@ function mountEditForm(client) {
     dlgClient.querySelector("#f-id").value = client.dataset.id
     dlgClient.querySelector("#f-id").disabled = true
     dlgClient.querySelector("#f-nome").value = client.querySelector(".col-nome").textContent
-    dlgClient.querySelector("#f-device").value = client.querySelector(".col-device").textContent
+    let deviceName = client.querySelector(".col-device").textContent 
+    dlgClient.querySelector("#f-device").value = deviceName == "-" ? "" : deviceName   
     dlgClient.querySelector("#f-senha").required = false
     dlgClient.querySelector("#dica-senha").hidden = false
 }
