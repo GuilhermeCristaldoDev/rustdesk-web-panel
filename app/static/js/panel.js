@@ -180,6 +180,11 @@ form.addEventListener("submit", async (event) => {
             response = await api("/clients/", "POST", dados)
         } else if (dlgClient.dataset.type == "edit"){
             const id = dlgClient.querySelector("#f-id").value
+
+            if (dados.passwd === "") {
+                delete dados.passwd
+            }
+
             response = await api(`/clients/${id}`, "PATCH", dados)
         }
     
@@ -218,11 +223,34 @@ buttonLogout.addEventListener("click", async () => {
 
 async function showErrorForm(res, inputToFocus) {
     const data = await res.json()
+    const detail = data.detail
 
-    erroForm.textContent = data.detail
+    erroForm.textContent = formatApiError(detail)
     erroForm.hidden = false
     if (inputToFocus)
         inputToFocus.focus()
+}
+
+function formatApiError(detail) {
+    if (!detail) {
+        return "Erro inesperado"
+    }
+
+    if (typeof detail === "string") {
+        return detail
+    }
+
+    if (Array.isArray(detail)) {
+        return detail.map((err) => {
+            return err.msg
+        })
+    }
+
+    if (typeof detail === "object") {
+        return Object.values(detail).join(",")
+    }
+
+    return String(detail)
 }
 
 getClients()

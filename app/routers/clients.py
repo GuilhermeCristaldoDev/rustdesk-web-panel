@@ -56,6 +56,13 @@ def update_client(client_id: str, client: ClientUpdate,session: SessionDep):
     if not client_db:
         raise HTTPException(status_code=404, detail="Cliente não encontrado")
     client_data = client.model_dump(exclude_unset=True)
+
+    if "password" in client_data: 
+        new_password = client_data["password"]
+
+        if not new_password or not new_password.strip():
+            del client_data["password"]
+
     client_db.sqlmodel_update(client_data)
     session.add(client_db)
     session.commit()

@@ -24,7 +24,7 @@ class ClientCreate(ClientBase):
 class ClientUpdate(SQLModel):
     name: str | None = Field(default=None, max_length=50) 
     device: str | None = Field(default=None, max_length=50)
-    passwd: str | None = Field(default=None, max_length=6)
+    passwd: str | None = Field(default=None, min_length=6, max_length=6)
 
 class ClientCredentials(SQLModel):
     passwd: str
