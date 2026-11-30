@@ -1,5 +1,5 @@
 
-export async function api(route, method, headers, body) {
+export async function api(route, method, body, headers) {
         const baseHeader = {'Content-type': 'application/json'}
 
         let response
@@ -8,11 +8,10 @@ export async function api(route, method, headers, body) {
         response = await fetch(route, {
             method: method, 
             headers: {...(body && baseHeader), ...headers},
-            body: body 
+            body: JSON.stringify(body)
         })
         } catch(error) {
             throw new Error("Erro ao conectar com o servidor", { cause: error })
-            
         }
     
         if (response.status == 401 && route != "/auth/login") {

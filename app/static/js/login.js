@@ -31,7 +31,7 @@ form.addEventListener("submit", async event => {
     const password = document.getElementById("password").value
 
     try {
-        const response = await api("/auth/login", "POST", true, JSON.stringify({username, password}))
+        const response = await api("/auth/login", "POST", {username, password})
 
         if (response.ok){
             window.location.href = "/panel"
@@ -43,7 +43,7 @@ form.addEventListener("submit", async event => {
     }
     
     catch(error) {
-        showErrorBox("Não foi possivel conectar ao servidor")
+        showErrorBox(error.message)
     } finally {
         button.disabled = false
     }

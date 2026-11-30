@@ -69,7 +69,7 @@ table.addEventListener("click", async event => {
         dlgExclude.showModal()
     } else if (typeButton == "connect") {
         try {
-            const response = await api(`clients/credentials/${id}`, "GET")
+            const response = await api(`/clients/credentials/${id}`, "GET")
 
             if (response.status == 404) {
                 console.log("Cliente não encontrado")
@@ -177,10 +177,10 @@ form.addEventListener("submit", async (event) => {
 
     try {
         if (dlgClient.dataset.type == "create") {
-            response = await api("/clients/", "POST", JSON.stringify(dados))
+            response = await api("/clients/", "POST",{}, dados)
         } else if (dlgClient.dataset.type == "edit"){
             const id = dlgClient.querySelector("#f-id").value
-            response = await api(`/clients/${id}`, "PATCH", JSON.stringify(dados))
+            response = await api(`/clients/${id}`, "PATCH",{}, dados)
         }
     
         if (response.status === 422) {
