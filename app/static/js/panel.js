@@ -125,7 +125,7 @@ dlgExclude.addEventListener("click", async event => {
 
     if (!buttonDlg) return 
 
-    if (buttonDlg.textContent.trim() === "Excluir") {
+    if (buttonDlg.id === "exc-confirmar") {
         const id = dlgClient.dataset.id
 
         try{
@@ -146,7 +146,6 @@ dlgExclude.addEventListener("click", async event => {
         }
         
     } 
-    delete dlgExclude.dataset.id
     dlgExclude.close()
     
 })
@@ -177,10 +176,10 @@ form.addEventListener("submit", async (event) => {
 
     try {
         if (dlgClient.dataset.type == "create") {
-            response = await api("/clients/", "POST",{}, dados)
+            response = await api("/clients/", "POST", dados)
         } else if (dlgClient.dataset.type == "edit"){
             const id = dlgClient.querySelector("#f-id").value
-            response = await api(`/clients/${id}`, "PATCH",{}, dados)
+            response = await api(`/clients/${id}`, "PATCH", dados)
         }
     
         if (response.status === 422) {
