@@ -80,16 +80,15 @@ table.addEventListener("click", async event => {
 
                 await navigator.clipboard.writeText(data.passwd)
                 window.location.href = `rustdesk://${id}`
-            }
 
-            setTimeout(async () => {
+                setTimeout(async () => {
                 try {
                     await navigator.clipboard.writeText("")
                 } catch(error) {
                     console.warn(error)
                 }
-            }, 15000);
-
+                }, 15000);
+            }
         }catch(error) {
             console.log(error)
         }
