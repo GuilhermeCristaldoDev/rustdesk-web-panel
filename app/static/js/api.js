@@ -1,15 +1,28 @@
 
 export async function api(route, method, headers, body) {
-    const response = await fetch(route, {
-        method: method, 
-        headers: headers ? {'Content-type': 'application/json'} : undefined,
-        body: body ? body : undefined
-    })
+        const baseHeader = {'Content-type': 'application/json'}
+
+        let response
+
+        try {
+        response = await fetch(route, {
+            method: method, 
+            headers: {...(body && baseHeader), ...headers},
+            body: body 
+        })
+        } catch(error) {
+            throw new Error("Erro ao conectar com o servidor", { cause: error })
+            
+        }
+    
+        if (response.status == 401 && route != "/auth/login") {
+            window.location.href = "/"
+            throw new Error("Sessão expirada")
+        }
+
+        return response
+} 
+
     
 
-    if (response.status == 401 && route != "/auth/login") {
-        window.location.href = "/"
-    }
-
-    return response
-}
+    

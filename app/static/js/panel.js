@@ -17,10 +17,10 @@ const buttonLogout = document.getElementById('sair')
 
 async function getClients(){
     try {
-    const response = await api("/clients", "GET")
+        const response = await api("/clients/", "GET")
    
     
-    if (!response.ok) { 
+        if (!response.ok) { 
         table.textContent = "Erro ao buscar clientes"
         return
     }
@@ -177,10 +177,10 @@ form.addEventListener("submit", async (event) => {
 
     try {
         if (dlgClient.dataset.type == "create") {
-            response = await api("/clients/", "POST", true, JSON.stringify(dados))
+            response = await api("/clients/", "POST", JSON.stringify(dados))
         } else if (dlgClient.dataset.type == "edit"){
             const id = dlgClient.querySelector("#f-id").value
-            response = await api(`/clients/${id}`, "PATCH", true, JSON.stringify(dados))
+            response = await api(`/clients/${id}`, "PATCH", JSON.stringify(dados))
         }
     
         if (response.status === 422) {
@@ -205,7 +205,7 @@ form.addEventListener("submit", async (event) => {
 
 buttonLogout.addEventListener("click", async () => {
     try{ 
-        const response = await api("/auth/logout", "POST", true)
+        const response = await api("/auth/logout", "POST")
 
         if (response.ok) {
             window.location.href = "/"
