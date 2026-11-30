@@ -63,11 +63,11 @@ table.addEventListener("click", async event => {
     const line = button.closest('tr')
     const id = line.dataset.id
 
-    if (typeButton == "exclude"){    
-        dlgClient.dataset.id = id
+    if (typeButton === "exclude"){    
+        dlgExclude.dataset.id = id
 
         dlgExclude.showModal()
-    } else if (typeButton == "connect") {
+    } else if (typeButton === "connect") {
         try {
             const response = await api(`/clients/credentials/${id}`, "GET")
 
@@ -126,7 +126,7 @@ dlgExclude.addEventListener("click", async event => {
     if (!buttonDlg) return 
 
     if (buttonDlg.id === "exc-confirmar") {
-        const id = dlgClient.dataset.id
+        const id = dlgExclude.dataset.id
 
         try{
             const response = await api(`/clients/${id}`, "DELETE")
@@ -146,6 +146,7 @@ dlgExclude.addEventListener("click", async event => {
         }
         
     } 
+    delete dlgExclude.dataset.id
     dlgExclude.close()
     
 })
