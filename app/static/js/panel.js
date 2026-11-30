@@ -2,7 +2,6 @@ import { api } from './api.js'
 
 const table = document.getElementById('linhas')
 const modelo = document.getElementById('modelo-linha')
-const noClientsText = document.getElementById('estado')
 const dlgClient = document.getElementById('dlg-cliente')
 const form = document.getElementById('form-cliente')
 const newClientButton = document.getElementById('novo')
@@ -13,29 +12,42 @@ const buttonSave = document.getElementById('salvar')
 const clientsCount = document.getElementById('contagem')
 const dlgExclude = document.getElementById('dlg-excluir')
 const buttonLogout = document.getElementById('sair')
-
+const statusDiv = document.getElementById('estado')
+const status = statusDiv.querySelector("p")
+const warn = document.getElementById('aviso')
 
 async function getClients(){
+    status.textContent = "Carregando"
+    statusDiv.hidden = false
+
+    let response
+
     try {
-        const response = await api("/clients/", "GET")
-   
-    
+        response = await api("/clients/", "GET")
+
         if (!response.ok) { 
-        table.textContent = "Erro ao buscar clientes"
+            warn.textContent = "Erro ao buscar clientes"
+            warn.hidden = false
+            return
+        }
+    } catch(error) {
+        warn.textContent = error
+        warn.hidden = false
         return
     }
-
+        
     const clients = await response.json()
     table.textContent = ""
 
-    clientsCount.textContent = `${clients.length} clientes`
+    clientsCount.textContent = `${clients.length} ${clients.length == 1 ? "cliente" : "clientes"}`
 
     if (clients.length == 0) {
-        noClientsText.hidden = false
+        status.textContent = "Nenhum cliente encontrado"
+        statusDiv.hidden = false
         return
     }
 
-    noClientsText.hidden = true
+    statusDiv.hidden = true
     
     clients.forEach(client => {
         const clone = modelo.content.cloneNode(true)
@@ -49,10 +61,8 @@ async function getClients(){
         clone.querySelector('.col-acesso').textContent = client.last_session? new Date(client.last_session).toLocaleDateString("pt-BR") : "-"
         table.appendChild(clone)
     });
-    } catch(error) {
-        console.log(error)
-    }
 }
+
 
 table.addEventListener("click", async event => {
     const button = event.target.closest("button")

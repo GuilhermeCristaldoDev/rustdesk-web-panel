@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 
 #atributos comuns entre os pymodels
 class ClientBase(SQLModel):
-    id: str = Field(primary_key=True, min_length=9, max_length=9, regex=r"^[0-9]+$")
+    id: str = Field(primary_key=True, min_length=9, max_length=10, regex=r"^[0-9]+$")
     name: str = Field(default="Novo Cliente",max_length=50, index=True)
     device: str | None = Field(default=None, max_length=50)
 
