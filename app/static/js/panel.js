@@ -17,8 +17,7 @@ const status = statusDiv.querySelector("p")
 const warn = document.getElementById('aviso')
 
 async function getClients(){
-    status.textContent = "Carregando"
-    statusDiv.hidden = false
+    showStatus("Carregando...")
 
     let response
 
@@ -26,13 +25,13 @@ async function getClients(){
         response = await api("/clients/", "GET")
 
         if (!response.ok) { 
-            warn.textContent = "Erro ao buscar clientes"
-            warn.hidden = false
+            showStatus("Nenhum cliente encontrado")
+            showWarn("Erro ao buscar clientes")
             return
         }
     } catch(error) {
-        warn.textContent = error
-        warn.hidden = false
+        showStatus("Nenhum cliente encontrado")
+        showWarn(error)
         return
     }
         
@@ -42,12 +41,11 @@ async function getClients(){
     clientsCount.textContent = `${clients.length} ${clients.length == 1 ? "cliente" : "clientes"}`
 
     if (clients.length == 0) {
-        status.textContent = "Nenhum cliente encontrado"
-        statusDiv.hidden = false
+        showStatus("Nenhum cliente encontrado")
         return
     }
 
-    statusDiv.hidden = true
+    hiddeStatus()
     
     clients.forEach(client => {
         const clone = modelo.content.cloneNode(true)
@@ -61,6 +59,26 @@ async function getClients(){
         clone.querySelector('.col-acesso').textContent = client.last_session? new Date(client.last_session).toLocaleDateString("pt-BR") : "-"
         table.appendChild(clone)
     });
+}
+
+function showStatus(message) {
+    status.textContent = message
+    statusDiv.hidden = false
+}
+
+function hiddeStatus() {
+    status.textContent = ""
+    statusDiv.hidden = true
+}
+
+function showWarn(message) {
+    warn.textContent = message
+    warn.hidden = false
+}
+
+function hiddeWarn() {
+    warn.textContent = ""
+    warn.hidden = false
 }
 
 
