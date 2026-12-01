@@ -1,6 +1,6 @@
-from typing import Annotated
+from typing import Annotated, Optional
 from fastapi import APIRouter, HTTPException, Query
-from sqlmodel import select
+from sqlmodel import col, or_, select
 
 from ..database import SessionDep
 from ..models import Client, ClientCreate, ClientUpdate, ClientPublic, ClientCredentials
@@ -10,10 +10,28 @@ router = APIRouter(prefix="/clients", tags=["clients"])
 @router.get("/", response_model=list[ClientPublic])
 def read_clients(
     session: SessionDep,
+    search: Optional[str] = Query(None, min_length=2, description="Busca por apelido, ID ou dispositivo"),
     offset: int = 0,
     limit: Annotated[int, Query(le=20)] = 20
     ):
-    clients = session.exec(select(Client).offset(offset).limit(limit)).all()
+
+    statement = select(Client)
+
+    if search:
+        clean_search = search.strip()
+
+        if clean_search.isdigit():
+            statement = statement.where(Client.id == f"{clean_search}%")
+        else:
+            term = f"%{clean_search}%"
+            statement = statement.where(
+                or_(
+                    col(Client.name).ilike(term),
+                    col(Client.device).ilike(term)
+                )
+            )
+        
+    clients = session.exec(statement.offset(offset).limit(limit)).all()
     return clients
 
 @router.get("/{client_id}", response_model=ClientPublic)
