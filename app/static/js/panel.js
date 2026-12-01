@@ -15,14 +15,26 @@ const buttonLogout = document.getElementById('sair')
 const statusDiv = document.getElementById('estado')
 const status = statusDiv.querySelector("p")
 const warn = document.getElementById('aviso')
+const searchBar = document.getElementById('busca')
 
-async function getClients(){
+async function getClients(term = ""){
+    table.textContent = ""
     showStatus("Carregando...")
+
+    let cleanTerm = term.trim()
+    const params = new URLSearchParams()
+
+    if (cleanTerm) {
+        params.append("search", cleanTerm)
+    }
+
+    const queryString = params.toString()
+    const url = queryString ? `/clients/?${queryString}` : "/clients/" 
 
     let response
 
     try {
-        response = await api("/clients/", "GET")
+        response = await api(url, "GET")
 
         if (!response.ok) { 
             showStatus("Nenhum cliente encontrado")
@@ -36,7 +48,6 @@ async function getClients(){
     }
         
     const clients = await response.json()
-    table.textContent = ""
 
     clientsCount.textContent = `${clients.length} ${clients.length == 1 ? "cliente" : "clientes"}`
 
@@ -78,7 +89,7 @@ function showWarn(message) {
 
 function hiddeWarn() {
     warn.textContent = ""
-    warn.hidden = false
+    warn.hidden = true
 }
 
 
@@ -166,7 +177,7 @@ dlgExclude.addEventListener("click", async event => {
             }
 
             if (response.ok) {
-                await getClients()
+                await getClients(searchBar.value)
             }
 
         } catch(error) {
@@ -226,7 +237,7 @@ form.addEventListener("submit", async (event) => {
 
         if (response.ok) {
             dlgClient.close()
-            getClients()
+            getClients(searchBar.value)
         }   
     } catch (error) {
         console.log(error)
@@ -280,6 +291,34 @@ function formatApiError(detail) {
 
     return String(detail)
 }
+
+searchBar.addEventListener("input", (() => {
+    let timer
+    
+
+    return (event) => {
+        clearTimeout(timer)
+        const input = event.target.value
+
+        if (input == "") {
+            timer = setTimeout(() => {
+                getClients()
+                return
+            }, 500)
+        }
+
+            const cleanInput = input.trim()
+
+        if (cleanInput.length >= 2) {
+            timer = setTimeout(() => {
+                getClients(cleanInput)
+            }, 500) 
+        }
+    }
+
+
+})())
+
 
 getClients()
 
