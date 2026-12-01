@@ -21,7 +21,9 @@ def read_clients(
         clean_search = search.strip()
 
         if clean_search.isdigit():
-            statement = statement.where(Client.id == f"{clean_search}%")
+            statement = statement.where(
+                col(Client.id).startswith(clean_search)
+            )
         else:
             term = f"%{clean_search}%"
             statement = statement.where(
@@ -32,6 +34,7 @@ def read_clients(
             )
         
     clients = session.exec(statement.offset(offset).limit(limit)).all()
+    print(clients)
     return clients
 
 @router.get("/{client_id}", response_model=ClientPublic)
