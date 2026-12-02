@@ -117,7 +117,7 @@ table.addEventListener("click", async event => {
             if (response.ok) {
                 const data = await response.json()
 
-                await navigator.clipboard.writeText(data.passwd)
+                await navigator.clipboard.writeText(data.password)
                 window.location.href = `rustdesk://${id}`
 
                 setTimeout(async () => {
@@ -220,8 +220,8 @@ form.addEventListener("submit", async (event) => {
         } else if (dlgClient.dataset.type == "edit"){
             const id = dlgClient.querySelector("#f-id").value
 
-            if (dados.passwd === "") {
-                delete dados.passwd
+            if (dados.password === "") {
+                delete dados.password
             }
 
             response = await api(`/clients/${id}`, "PATCH", dados)

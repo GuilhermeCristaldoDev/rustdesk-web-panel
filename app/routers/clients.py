@@ -4,6 +4,7 @@ from sqlmodel import col, or_, select
 
 from ..database import SessionDep
 from ..models import Client, ClientCreate, ClientUpdate, ClientPublic, ClientCredentials
+from ..security import encrypt_client_password, decrypt_client_password
 
 router = APIRouter(prefix="/clients", tags=["clients"])
 
@@ -46,16 +47,32 @@ def read_client(client_id: str, session: SessionDep):
 @router.get("/credentials/{client_id}", response_model=ClientCredentials)
 def read_credentials(client_id: str, session: SessionDep):
     client = session.get(Client, client_id)
+    print(client)
     if not client: 
         raise HTTPException(status_code=404, detail="Cliente não encontado")
-    return client
+
+    if not client.encrypted_password:
+        raise HTTPException(status_code=404, detail="Senha não cadastrada")
+    
+    plain_password = decrypt_client_password(client.encrypted_password)
+
+    return ClientCredentials(password=plain_password)
 
 @router.post("/", response_model=ClientPublic)
 def create_client(client: ClientCreate, session: SessionDep):
     client_exists = session.get(Client, client.id)
     if client_exists:
         raise HTTPException(status_code=409, detail="Este ID de conexão remota já está cadastrado")
-    db_client = Client.model_validate(client)
+
+    encrypted_password = encrypt_client_password(client.password)
+
+    client_data = client.model_dump(exclude={"password"})
+
+    db_client = Client.model_validate(
+        client_data,
+        update={"encrypted_password": encrypted_password}
+    )
+
     session.add(db_client)
     session.commit()
     session.refresh(db_client)
@@ -77,11 +94,10 @@ def update_client(client_id: str, client: ClientUpdate,session: SessionDep):
         raise HTTPException(status_code=404, detail="Cliente não encontrado")
     client_data = client.model_dump(exclude_unset=True)
 
-    if "password" in client_data: 
-        new_password = client_data["password"]
+    new_password = client_data.pop("password", None)
 
-        if not new_password or not new_password.strip():
-            del client_data["password"]
+    if new_password or new_password.strip():
+        client_data["encrypted_passowrd"] = encrypt_client_password(new_password)
 
     client_db.sqlmodel_update(client_data)
     session.add(client_db)

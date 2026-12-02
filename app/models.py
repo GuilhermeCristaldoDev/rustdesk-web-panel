@@ -27,7 +27,7 @@ class ClientBase(SQLModel):
 class Client(ClientBase, table=True):
     id: str = Field(primary_key=True, min_length=9, max_length=10)
     name: str = Field(default="Novo Cliente",max_length=50, index=True)
-    encrypted_passwd: str | None = None
+    encrypted_password: str | None = None
     created_at: datetime | None = Field(default_factory=lambda: datetime.now(timezone.utc), index=True)
     last_session: datetime | None = Field(default=None, index=True)
 
@@ -36,15 +36,15 @@ class ClientPublic(ClientBase):
     last_session: datetime | None = None 
 
 class ClientCreate(ClientBase):
-    passwd: RustDeskPassword
+    password: RustDeskPassword
         
 class ClientUpdate(SQLModel):
     name: str | None = Field(default=None, max_length=50) 
     device: str | None = Field(default=None, max_length=50)
-    passwd: RustDeskPassword | None = None
+    password: RustDeskPassword | None = None
 
 class ClientCredentials(SQLModel):
-    passwd: str
+    password: str
 
 #tabela de usuarios
 class User(SQLModel, table=True):
