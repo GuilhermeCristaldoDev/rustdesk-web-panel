@@ -34,7 +34,6 @@ def read_clients(
             )
         
     clients = session.exec(statement.offset(offset).limit(limit)).all()
-    print(clients)
     return clients
 
 @router.get("/{client_id}", response_model=ClientPublic)

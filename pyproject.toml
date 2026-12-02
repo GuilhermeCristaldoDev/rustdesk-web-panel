@@ -5,6 +5,7 @@ name = "rustdesk-web-panel"
 version = "0.1.0"
 requires-python = ">=3.15"
 dependencies = [
+    "cryptography>=51.0.0",
     "fastapi[standard]>=0.162.5",
     "pwdlib[argon2]>=0.4.2",
     "pyjwt>=2.15.1",
