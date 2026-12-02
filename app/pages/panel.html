@@ -88,19 +88,24 @@
 
       <div class="campo">
         <label for="f-id">ID RustDesk (9 dígitos)</label>
-        <input id="f-id" name="id" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" placeholder="123456789" required>
+        <input id="f-id" name="id" inputmode="numeric" pattern="[0-9]{10}" minlength="9" maxlength="10" placeholder="123456789" required>
       </div>
       <div class="campo">
         <label for="f-nome">Apelido</label>
-        <input id="f-nome" name="name" maxlength="80" placeholder="Ex: João - Financeiro" required>
+        <input id="f-nome" name="name" maxlength="50" placeholder="Ex: João - Financeiro" required>
       </div>
       <div class="campo">
         <label for="f-device">Dispositivo</label>
-        <input id="f-device" name="device" maxlength="80" placeholder="Ex: Notebook Dell">
+        <input id="f-device" name="device" maxlength="50" placeholder="Ex: Notebook Dell">
       </div>
       <div class="campo">
-        <label for="f-senha">Senha (até 6 caracteres)</label>
-        <input id="f-senha" name="passwd" type="password" maxlength="6" autocomplete="new-password" required>
+        <label for="f-senha">Senha (pelo menos 8 caracteres)</label>
+        <input id="f-senha" name="passwd" type="password" maxlength="64" autocomplete="new-password" required>
+        <div class="senha-regra">
+           <p class="dica">A senha deve ter pelo menos uma letra maíscula</p>
+          <p class="dica">A senha deve ter pelo menos um numero</p>
+          <p class="dica">A senha deve ter pelo menos uma letra minuscula</p>
+        </div>
         <!-- só aparece na edição: tire o "hidden" pelo JS -->
         <p class="dica" id="dica-senha" hidden>Deixe em branco para manter a senha atual.</p>
       </div>
