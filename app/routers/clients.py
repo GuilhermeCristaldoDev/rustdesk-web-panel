@@ -47,7 +47,6 @@ def read_client(client_id: str, session: SessionDep):
 @router.get("/credentials/{client_id}", response_model=ClientCredentials)
 def read_credentials(client_id: str, session: SessionDep):
     client = session.get(Client, client_id)
-    print(client)
     if not client: 
         raise HTTPException(status_code=404, detail="Cliente não encontado")
 
@@ -97,7 +96,7 @@ def update_client(client_id: str, client: ClientUpdate,session: SessionDep):
     new_password = client_data.pop("password", None)
 
     if new_password or new_password.strip():
-        client_data["encrypted_passowrd"] = encrypt_client_password(new_password)
+        client_data["encrypted_password"] = encrypt_client_password(new_password)
 
     client_db.sqlmodel_update(client_data)
     session.add(client_db)
