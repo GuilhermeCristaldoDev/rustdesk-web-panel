@@ -95,7 +95,7 @@ def update_client(client_id: str, client: ClientUpdate,session: SessionDep):
 
     new_password = client_data.pop("password", None)
 
-    if new_password or new_password.strip():
+    if new_password:
         client_data["encrypted_password"] = encrypt_client_password(new_password)
 
     client_db.sqlmodel_update(client_data)

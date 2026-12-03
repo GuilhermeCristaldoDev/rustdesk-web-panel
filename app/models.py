@@ -15,17 +15,23 @@ def validate_rustdesk_password(value: str) -> str:
         raise ValueError("A senha deve ter pelo menos um número")
     return value
 
+def validate_rustdesk_id(value: str) -> str:
+    if not value.isdigit():
+        raise ValueError("O ID deve conter apenas números")
+    return value
+
 RustDeskPassword = Annotated[str, Field(min_length=8, max_length=64), AfterValidator(validate_rustdesk_password)]
+RustDeskId = Annotated[str, Field(min_length=9, max_length=10), AfterValidator(validate_rustdesk_id)]
 
 #atributos comuns entre os pymodels
 class ClientBase(SQLModel):
-    id: str = Field(min_length=9, max_length=10, regex=r"^[0-9]+$")
+    id: RustDeskId
     name: str = Field(default="Novo Cliente",max_length=50)
     device: str | None = Field(default=None, max_length=50)
 
 #tabela clientes
 class Client(ClientBase, table=True):
-    id: str = Field(primary_key=True, min_length=9, max_length=10)
+    id: RustDeskId = Field(primary_key=True)
     name: str = Field(default="Novo Cliente",max_length=50, index=True)
     encrypted_password: str | None = None
     created_at: datetime | None = Field(default_factory=lambda: datetime.now(timezone.utc), index=True)
@@ -36,7 +42,7 @@ class ClientPublic(ClientBase):
     last_session: datetime | None = None 
 
 class ClientCreate(ClientBase):
-    password: RustDeskPassword
+    password: RustDeskPassword | None = None
         
 class ClientUpdate(SQLModel):
     name: str | None = Field(default=None, max_length=50) 

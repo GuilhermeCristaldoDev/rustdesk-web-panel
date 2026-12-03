@@ -36,7 +36,7 @@ def login(data: LoginData, response: Response, session: SessionDep):
 @router.post("/logout")
 def logout(response: Response):
     response.delete_cookie(key="access_token", httponly=True, secure=True, samesite="strict")
-    return {"message": "Usuario delogado com sucesso!"}
+    return {"message": "Usuario deslogado com sucesso!"}
 
     
 

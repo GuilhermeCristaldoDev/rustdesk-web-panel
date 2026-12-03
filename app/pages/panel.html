@@ -11,28 +11,17 @@
   <link rel="stylesheet" rel href="../static/css/panel.css">
 </head>
 <body>
-
-  <!--
-    GANCHOS PARA O JS (ids)
-    #sair  #novo  #busca  #contagem  #linhas (tbody)  #estado
-    #modelo-linha (<template> com a linha de cliente, no fim do body)
-    #dlg-cliente  #form-cliente  #dlg-titulo  #f-id  #f-nome  #f-device  #f-senha
-    #dica-senha  #erro-form  #cancelar  #salvar
-    #dlg-excluir  #exc-texto  #exc-erro  #exc-cancelar  #exc-confirmar
-    #aviso (adicione a classe "visivel"; "erro" para mensagem de erro)
-  -->
-
   <header class="topo">
     <div class="topo-in">
      <div class="marca">
         <div class="logo">
           <img src="../static/src/logo_image.webp" alt="Pantaneira Digital" width="56" height="56">
         </div>
-    <div>
-    <p class="marca-nome">Pantaneira Digital</p>
-    <p class="marca-sub">Acesso remoto</p>
-  </div>
-</div>
+        <div>
+          <p class="marca-nome">Pantaneira Digital</p>
+          <p class="marca-sub">Acesso remoto</p>
+        </div>
+      </div>
 
       <button type="button" class="btn-sair" id="sair">
         <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4"/><path d="M16 8l4 4-4 4M20 12H9"/></svg>
@@ -88,7 +77,7 @@
 
       <div class="campo">
         <label for="f-id">ID RustDesk (9 dígitos)</label>
-        <input id="f-id" name="id" inputmode="numeric" pattern="[0-9]{10}" minlength="9" maxlength="10" placeholder="123456789" required>
+        <input id="f-id" name="id" inputmode="numeric" pattern="[0-9]{9-10}" minlength="9" maxlength="10" placeholder="123456789" required>
       </div>
       <div class="campo">
         <label for="f-nome">Apelido</label>
@@ -100,7 +89,7 @@
       </div>
       <div class="campo">
         <label for="f-senha">Senha (pelo menos 8 caracteres)</label>
-        <input id="f-senha" name="password" type="password" maxlength="64" autocomplete="new-password" required>
+        <input id="f-senha" name="password" type="password" maxlength="64" autocomplete="new-password">
         <div class="senha-regra">
            <p class="dica">A senha deve ter pelo menos uma letra maíscula</p>
           <p class="dica">A senha deve ter pelo menos um numero</p>
@@ -133,12 +122,6 @@
   <!-- Aviso rápido -->
   <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
 
-  <!--
-    MODELO DE LINHA: clone com modelo.content.cloneNode(true) e preencha:
-    .chip-id  .col-nome  .col-device  .col-data (criado)  .col-data (acesso)
-    botões: .btn-conectar  .btn-icone (editar)  .btn-icone.excluir
-    Em telas pequenas os rótulos vêm dos atributos data-label dos <td>.
-  -->
   <template id="modelo-linha">
     <tr>
       <td class="col-id" data-label="ID"><span class="chip-id"></span></td>
