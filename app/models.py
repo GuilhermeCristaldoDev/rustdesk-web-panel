@@ -50,6 +50,10 @@ class ClientPublic(ClientBase):
     created_at: datetime | None = None
     last_session: datetime | None = None 
 
+class ClientPage(SQLModel):
+    items: list[ClientPublic]
+    total: int
+
 class ClientCreate(ClientBase):
     password: RustDeskPassword = None
         

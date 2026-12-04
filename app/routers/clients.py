@@ -1,19 +1,19 @@
 from typing import Annotated, Optional
 from fastapi import APIRouter, HTTPException, Query
-from sqlmodel import col, or_, select
+from sqlmodel import col, or_, select, func
 
 from ..database import SessionDep
-from ..models import Client, ClientCreate, ClientUpdate, ClientPublic, ClientCredentials
+from ..models import Client, ClientCreate, ClientUpdate, ClientPublic, ClientCredentials, ClientPage
 from ..security import encrypt_client_password, decrypt_client_password
 
 router = APIRouter(prefix="/clients", tags=["clients"])
 
-@router.get("/", response_model=list[ClientPublic])
+@router.get("/", response_model=ClientPage)
 def read_clients(
     session: SessionDep,
     search: Optional[str] = Query(None, min_length=2, description="Busca por apelido, ID ou dispositivo"),
     offset: int = 0,
-    limit: Annotated[int, Query(le=20)] = 20
+    limit: Annotated[int, Query(le=10)] = 10
     ):
 
     statement = select(Client)
@@ -34,15 +34,18 @@ def read_clients(
                 )
             )
         
+    count_statement = select(func.count()).select_from(statement.subquery())
+    total = session.exec(count_statement).one()
+
     clients = session.exec(statement.offset(offset).limit(limit)).all()
-    return clients
+    return {"items": clients, "total": total}
 
 @router.get("/{client_id}", response_model=ClientPublic)
 def read_client(client_id: str, session: SessionDep):
     client = session.get(Client, client_id)
     if not client:
         raise HTTPException(status_code=404, detail="Cliente não encontrado")
-    return client
+    return [client, ]
 
 @router.get("/credentials/{client_id}", response_model=ClientCredentials)
 def read_credentials(client_id: str, session: SessionDep):

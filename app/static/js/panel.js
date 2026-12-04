@@ -17,6 +17,9 @@ const status = statusDiv.querySelector("p")
 const warn = document.getElementById('aviso')
 const searchBar = document.getElementById('busca')
 
+let currentPage = 1
+const limit = 10
+
 async function getClients(term = ""){
     table.textContent = ""
     showStatus("Carregando...")
@@ -25,11 +28,16 @@ async function getClients(term = ""){
     const params = new URLSearchParams()
 
     if (cleanTerm) {
-        params.append("search", cleanTerm)
+        params.append("search", cleanTerm) 
     }
 
+    const offset = (currentPage - 1) * limit
+
+    params.append("offset", offset)
+    params.append("limit", limit)
+
     const queryString = params.toString()
-    const url = queryString ? `/clients/?${queryString}` : "/clients/" 
+    const url = queryString ? `/clients/?${queryString}` : "/clients/"
 
     let response
 
@@ -47,11 +55,13 @@ async function getClients(term = ""){
         return
     }
         
-    const clients = await response.json()
+    const data = await response.json()
+    const clients = data.items
+    const total = data.total
 
-    clientsCount.textContent = `${clients.length} ${clients.length == 1 ? "cliente" : "clientes"}`
+    clientsCount.textContent = `${total} ${total == 1 ? "cliente" : "clientes"}`
 
-    if (clients.length == 0) {
+    if (total == 0) {
         showStatus("Nenhum cliente encontrado")
         return
     }
@@ -313,6 +323,7 @@ searchBar.addEventListener("input", (() => {
 
         if (cleanInput.length >= 2) {
             timer = setTimeout(() => {
+                currentPage = 1
                 getClients(cleanInput)
             }, 500) 
         }
