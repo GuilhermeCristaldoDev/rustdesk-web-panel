@@ -1,5 +1,5 @@
 
-export async function api(route, method, body, headers) {
+export async function api(route, method, body, headers, signal = null) {
         const baseHeader = {'Content-type': 'application/json'}
 
         let response
@@ -8,7 +8,8 @@ export async function api(route, method, body, headers) {
         response = await fetch(route, {
             method: method, 
             headers: {...(body && baseHeader), ...headers},
-            body: JSON.stringify(body)
+            ...(body && {body: JSON.stringify(body)}),
+            signal: signal
         })
         } catch(error) {
             throw new Error("Erro ao conectar com o servidor", { cause: error })

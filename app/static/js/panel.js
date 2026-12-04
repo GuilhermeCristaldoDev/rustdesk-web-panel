@@ -19,8 +19,16 @@ const searchBar = document.getElementById('busca')
 
 let currentPage = 1
 const LIMIT = 10
+let currentController = null
 
 async function getClients(term = ""){
+    if (currentController) {
+        currentController.abort()
+    }
+
+    currentController = new AbortController()
+    const { signal } = currentController
+
     table.textContent = ""
     showStatus("Carregando...")
 
@@ -42,7 +50,7 @@ async function getClients(term = ""){
     let response
 
     try {
-        response = await api(url, "GET")
+        response = await api(url, "GET", null, null, signal)
 
         if (!response.ok) { 
             showStatus("Nenhum cliente encontrado")
@@ -306,30 +314,20 @@ function formatApiError(detail) {
 
 searchBar.addEventListener("input", (() => {
     let timer
-    
 
     return (event) => {
         clearTimeout(timer)
+
         const input = event.target.value
+        const cleanInput = input.trim()
 
-        if (input == "") {
-            timer = setTimeout(() => {
-                getClients()
-                return
-            }, 500)
-        }
-
-            const cleanInput = input.trim()
-
-        if (cleanInput.length >= 2) {
+        if (input === "" || cleanInput.length >= 2) {
             timer = setTimeout(() => {
                 currentPage = 1
                 getClients(cleanInput)
             }, 500) 
         }
     }
-
-
 })())
 
 
