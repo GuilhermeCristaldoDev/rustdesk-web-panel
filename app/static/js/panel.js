@@ -18,7 +18,7 @@ const warn = document.getElementById('aviso')
 const searchBar = document.getElementById('busca')
 
 let currentPage = 1
-const limit = 10
+const LIMIT = 10
 
 async function getClients(term = ""){
     table.textContent = ""
@@ -31,10 +31,10 @@ async function getClients(term = ""){
         params.append("search", cleanTerm) 
     }
 
-    const offset = (currentPage - 1) * limit
+    const offset = (currentPage - 1) * LIMIT
 
     params.append("offset", offset)
-    params.append("limit", limit)
+    params.append("limit", LIMIT)
 
     const queryString = params.toString()
     const url = queryString ? `/clients/?${queryString}` : "/clients/"

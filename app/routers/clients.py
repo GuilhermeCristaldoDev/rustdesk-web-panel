@@ -16,7 +16,7 @@ def read_clients(
     limit: Annotated[int, Query(le=10)] = 10
     ):
 
-    statement = select(Client)
+    statement = select(Client).order_by(col(Client.name).desc(), col(Client.id).desc())
 
     if search:
         clean_search = search.strip()
