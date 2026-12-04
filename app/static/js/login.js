@@ -7,13 +7,19 @@ const buttonShowPassword = document.getElementsByClassName("mostrar")[0]
 const inputPassword = document.getElementById("password")
 
 
+inputPassword.addEventListener("input", (event) => {
+    const input = event.target.value
+
+    buttonShowPassword.hidden = input.trim() === "" ? true : false
+})
+
 buttonShowPassword.addEventListener("click", async () => {  
-     if (inputPassword.getAttribute("type") == "password") {
+     if (inputPassword.getAttribute("type") === "password") {
         inputPassword.setAttribute("type", "text")
         buttonShowPassword.textContent = "Esconder"
      } else {
         inputPassword.setAttribute("type", "password")
-        buttonShowPassword.textContent = "Ocultar"
+        buttonShowPassword.textContent = "Mostrar"
      }
 })
 
