@@ -16,25 +16,27 @@ def read_clients(
     limit: Annotated[int, Query(le=10)] = 10
     ):
 
-    statement = select(Client).order_by(col(Client.name).desc(), col(Client.id).desc())
+    statement = select(Client).order_by(col(Client.name).asc(), col(Client.id).desc())
+    statement_to_count = select(Client.id)
 
     if search:
         clean_search = search.strip()
 
         if clean_search.isdigit():
-            statement = statement.where(
-                col(Client.id).startswith(clean_search)
-            )
+            filter = col(Client.id).startswith(clean_search)
+            
         else:
             term = f"%{clean_search}%"
-            statement = statement.where(
-                or_(
-                    col(Client.name).ilike(term),
-                    col(Client.device).ilike(term)
-                )
-            )
+            filter = or_(
+                        col(Client.name).ilike(term),
+                        col(Client.device).ilike(term)
+                    )
+
+        statement = statement.where(filter)
+        statement_to_count = statement_to_count.where(filter)
+            
         
-    count_statement = select(func.count()).select_from(statement.subquery())
+    count_statement = select(func.count()).select_from(statement_to_count.subquery())
     total = session.exec(count_statement).one()
 
     clients = session.exec(statement.offset(offset).limit(limit)).all()
