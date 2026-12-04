@@ -63,14 +63,11 @@ def create_client(client: ClientCreate, session: SessionDep):
     if client_exists:
         raise HTTPException(status_code=409, detail="Este ID de conexão remota já está cadastrado")
 
-    encrypted_password = encrypt_client_password(client.password)
+    extra_data = {}
+    if client.password:
+        extra_data["encrypted_password"] = encrypt_client_password(client.password)
 
-    client_data = client.model_dump(exclude={"password"})
-
-    db_client = Client.model_validate(
-        client_data,
-        update={"encrypted_password": encrypted_password}
-    )
+    db_client = Client.model_validate(client, update=extra_data)    
 
     session.add(db_client)
     session.commit()
