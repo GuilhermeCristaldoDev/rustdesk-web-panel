@@ -76,8 +76,8 @@
       <h2 id="dlg-titulo">Novo cliente</h2>
 
       <div class="campo">
-        <label for="f-id">ID RustDesk (9 dígitos)</label>
-        <input id="f-id" name="id" inputmode="numeric" pattern="[0-9]{9-10}" minlength="9" maxlength="10" placeholder="123456789" required>
+        <label for="f-id">ID RustDesk (8 a 10 dígitos)</label>
+        <input id="f-id" name="id" inputmode="numeric" pattern="[0-9]{8,10}" minlength="8" maxlength="10" placeholder="123 456 789" required>
       </div>
       <div class="campo">
         <label for="f-nome">Apelido</label>
@@ -89,7 +89,7 @@
       </div>
       <div class="campo">
         <label for="f-senha">Senha (pelo menos 8 caracteres)</label>
-        <input id="f-senha" name="password" type="password" maxlength="64" autocomplete="new-password">
+        <input id="f-senha" name="password" type="password" pattern="8,64" autocomplete="one-time-code">
         <div class="senha-regra">
            <p class="dica">A senha deve ter pelo menos uma letra maíscula</p>
           <p class="dica">A senha deve ter pelo menos um numero</p>

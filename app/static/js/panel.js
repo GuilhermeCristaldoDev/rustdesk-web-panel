@@ -145,17 +145,17 @@ function mountEditForm(client) {
     dlgClient.querySelector("#f-id").value = client.dataset.id
     dlgClient.querySelector("#f-id").disabled = true
     dlgClient.querySelector("#f-nome").value = client.querySelector(".col-nome").textContent
+    dlgClient.querySelector("#f-nome").required = false
     let deviceName = client.querySelector(".col-device").textContent 
     dlgClient.querySelector("#f-device").value = deviceName == "-" ? "" : deviceName   
-    dlgClient.querySelector("#f-senha").required = false
     dlgClient.querySelector("#dica-senha").hidden = false
 }
 
 function mountCreateForm() {
     dlgClient.dataset.type = "create"
     dlgClient.querySelector("#dlg-titulo").textContent = "Novo cliente"
+    dlgClient.querySelector("#f-nome").required = true
     dlgClient.querySelector("#f-id").disabled = false
-    dlgClient.querySelector("#f-senha").required = true
     dlgClient.querySelector("#dica-senha").hidden = true
 }
 
@@ -212,6 +212,12 @@ form.addEventListener("submit", async (event) => {
 
     const dados = Object.fromEntries(new FormData(form))
 
+    for (const [chave, valor] of Object.entries(dados)) {
+        if(valor.trim() === "" || valor === undefined) {
+            delete dados[chave]
+        }
+    }
+
     let response
 
     try {
@@ -219,11 +225,7 @@ form.addEventListener("submit", async (event) => {
             response = await api("/clients/", "POST", dados)
         } else if (dlgClient.dataset.type == "edit"){
             const id = dlgClient.querySelector("#f-id").value
-
-            if (dados.password === "") {
-                delete dados.password
-            }
-
+           
             response = await api(`/clients/${id}`, "PATCH", dados)
         }
     
