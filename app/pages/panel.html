@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" rel href="../static/css/panel.css">
+  <link rel="stylesheet" href="../static/css/panel.css">
 </head>
 <body>
   <header class="topo">
@@ -89,7 +89,7 @@
       </div>
       <div class="campo">
         <label for="f-senha">Senha (pelo menos 8 caracteres)</label>
-        <input id="f-senha" name="password" type="password" pattern="8,64" autocomplete="one-time-code">
+        <input id="f-senha" name="password" type="password" pattern=".{8,64}" maxlength="64" autocomplete="one-time-code">
         <div class="senha-regra">
            <p class="dica">A senha deve ter pelo menos uma letra maíscula</p>
           <p class="dica">A senha deve ter pelo menos um numero</p>
