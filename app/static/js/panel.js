@@ -59,7 +59,7 @@ async function getClients(term = ""){
         }
     } catch(error) {
         showStatus("Nenhum cliente encontrado")
-        showWarn(error)
+        showError(error)
         return
     }
         
@@ -103,9 +103,25 @@ function hiddeStatus() {
 function showWarn(message) {
     warn.textContent = message
     warn.hidden = false
+    warn.classList.add("visivel")
+
+    setTimeout(() => {
+        hiddeWarn()
+    },3000)
+}
+
+function showError(error) {
+    warn.textContent = error.message
+    warn.hidden = false
+    warn.classList.add("visivel", "erro")
+
+    setTimeout(() => {
+        hiddeWarn()
+    },3000)
 }
 
 function hiddeWarn() {
+    warn.classList.remove("visivel")
     warn.textContent = ""
     warn.hidden = true
 }
@@ -129,7 +145,9 @@ table.addEventListener("click", async event => {
             const response = await api(`/clients/credentials/${id}`, "GET")
 
             if (response.status == 404) {
-                console.log("Cliente não encontrado")
+                const data = await response.json()
+             
+                showWarn(formatApiError(data.detail))
             }
 
             if (response.ok) {
@@ -142,12 +160,12 @@ table.addEventListener("click", async event => {
                 try {
                     await navigator.clipboard.writeText("")
                 } catch(error) {
-                    console.warn(error)
+                    showWarn(formatApiError(error))
                 }
                 }, 15000);
             }
         }catch(error) {
-            console.log(error)
+            showError(error)
         }
 
     } else if (typeButton == "edit"){
@@ -191,7 +209,7 @@ dlgExclude.addEventListener("click", async event => {
             if (response.status == 404) {
                 const data = await response.json()
 
-                console.log(data.detail)
+                showWarn(formatApiError(data.detail))
             }
 
             if (response.ok) {
@@ -199,13 +217,12 @@ dlgExclude.addEventListener("click", async event => {
             }
 
         } catch(error) {
-            console.log(error)
+            showError(error)
         }
         
     } 
     delete dlgExclude.dataset.id
     dlgExclude.close()
-    
 })
 
 newClientButton.addEventListener("click", () => {
@@ -248,11 +265,11 @@ form.addEventListener("submit", async (event) => {
         }
     
         if (response.status === 422) {
-            showErrorForm(response)
+            showErrorValidationForm(response)
         }
 
         if (response.status === 409) {
-            showErrorForm(response, inputId)
+            showErrorValidationForm(response, inputId)
         }
 
         if (response.ok) {
@@ -260,9 +277,10 @@ form.addEventListener("submit", async (event) => {
             getClients(searchBar.value)
         }   
     } catch (error) {
-        console.log(error)
+        showError(error)
     } finally {
         buttonSave.disabled = false
+        dlgClient.close()   
     }
 })
 
@@ -275,12 +293,12 @@ buttonLogout.addEventListener("click", async () => {
             window.location.href = "/"
         }
     }catch(error){ 
-        console.log(error)
+        showError(error)
     }
 
 })
 
-async function showErrorForm(res, inputToFocus) {
+async function showErrorValidationForm(res, inputToFocus) {
     const data = await res.json()
     const detail = data.detail
 
