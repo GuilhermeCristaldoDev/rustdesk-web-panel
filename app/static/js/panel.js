@@ -17,17 +17,19 @@ const status = statusDiv.querySelector("p")
 const warn = document.getElementById('aviso')
 const searchBar = document.getElementById('busca')
 
-let currentPage = 1
-const LIMIT = 10
-let currentController = null
+const state = {
+    currentPage: 1,
+    LIMIT: 10,
+    currentController: null
+}
 
 async function getClients(term = ""){
-    if (currentController) {
-        currentController.abort()
+    if (state.currentController) {
+        state.currentController.abort()
     }
 
-    currentController = new AbortController()
-    const { signal } = currentController
+    state.currentController = new AbortController()
+    const { signal } = state.currentController
 
     table.textContent = ""
     showStatus("Carregando...")
@@ -39,10 +41,10 @@ async function getClients(term = ""){
         params.append("search", cleanTerm) 
     }
 
-    const offset = (currentPage - 1) * LIMIT
+    const offset = (state.currentPage - 1) * state.LIMIT
 
     params.append("offset", offset)
-    params.append("limit", LIMIT)
+    params.append("limit", state.LIMIT)
 
     const queryString = params.toString()
     const url = queryString ? `/clients/?${queryString}` : "/clients/"
@@ -341,7 +343,7 @@ searchBar.addEventListener("input", (() => {
 
         if (input === "" || cleanInput.length >= 2) {
             timer = setTimeout(() => {
-                currentPage = 1
+                state.currentPage = 1
                 getClients(cleanInput)
             }, 500) 
         }
