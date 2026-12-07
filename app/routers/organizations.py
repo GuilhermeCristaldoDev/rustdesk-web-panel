@@ -8,7 +8,7 @@ from ..database import SessionDep
 router = APIRouter(prefix="/organization", tags=["organizations"])
 
 @router.get("/", response_model=OrganizationsPage)
-def read_organization(
+def list_organizations(
     session: SessionDep,
     offset: int = 0,
     limit: Annotated[int, Query(ge=1, le=10)] = 10
@@ -21,6 +21,20 @@ def read_organization(
     total = session.exec(count_statement).one()
 
     return {"items": organizations, "total": total}
+
+@router.get("/{organization_id}", response_model=OrganizationPublic)
+def read_organization(
+    session: SessionDep,
+    organization_id: str 
+    ):
+
+    organization = session.get(Organization, organization_id)
+
+    if not organization:
+        raise HTTPException(status_code=404, detail="Essa organização não existe")
+
+    return organization
+    
 
 @router.post("/", response_model=OrganizationPublic)
 def create_organization(
