@@ -1,7 +1,7 @@
 from sqlmodel import SQLModel, Field
 
 class Organization(SQLModel, table=True):
-    id: int | None = Field(default=None, primary_key=True)
+    id: int | None = Field(default=None, primary_key=True, index=True)
     name: str = Field(max_length=50,unique=True, index=True)
     store_password: bool = False
 

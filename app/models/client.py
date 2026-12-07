@@ -37,6 +37,7 @@ class ClientBase(SQLModel):
     id: RustDeskId
     name: str = Field(default="Novo Cliente",max_length=50)
     device: str | None = Field(default=None, max_length=50)
+    organization_id: int
 
 #tabela clientes
 class Client(ClientBase, table=True):

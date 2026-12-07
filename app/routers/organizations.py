@@ -1,8 +1,9 @@
 from fastapi import APIRouter, HTTPException, Query
 from typing import Annotated
-from sqlmodel import select, col, func
+from sqlmodel import select, col, func, exists
 
 from ..models.organization import Organization, OrganizationPublic, OrganizationCreate, OrganizationsPage
+from ..models.client import Client
 from ..database import SessionDep
 
 router = APIRouter(prefix="/organization", tags=["organizations"])
@@ -25,7 +26,7 @@ def list_organizations(
 @router.get("/{organization_id}", response_model=OrganizationPublic)
 def read_organization(
     session: SessionDep,
-    organization_id: str 
+    organization_id: int 
     ):
 
     organization = session.get(Organization, organization_id)
@@ -56,4 +57,29 @@ def create_organization(
     session.refresh(db_organization)
 
     return db_organization
+
+@router.delete("/{organization_id}")
+def delete_organization(
+    session: SessionDep,
+    organization_id: int
+    ):
+
+    organization = session.get(Organization, organization_id)
+
+    if not organization:
+        raise HTTPException(status_code=404, detail="Essa organização não existe")
+
+    statement = select(
+        exists().where(col(Client.organization_id) == organization_id)
+    )
+    has_client = session.exec(statement).one()
+
+    if has_client:
+        raise HTTPException(status_code=409, detail="Não é possivel excluir organizações que possuem clientes ativos! ")
+
+    session.delete(organization)
+    session.commit()
+
+    return {"ok": True}
+    
     
