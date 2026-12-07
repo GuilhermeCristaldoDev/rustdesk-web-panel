@@ -2,7 +2,7 @@ from fastapi import APIRouter, HTTPException, Query
 from typing import Annotated
 from sqlmodel import select, col, func, exists
 
-from ..models.organization import Organization, OrganizationPublic, OrganizationCreate, OrganizationsPage
+from ..models.organization import Organization, OrganizationPublic, OrganizationCreate, OrganizationsPage, OrganizationUpdate
 from ..models.client import Client
 from ..database import SessionDep
 
@@ -81,5 +81,28 @@ def delete_organization(
     session.commit()
 
     return {"ok": True}
-    
-    
+
+@router.patch("/{organization_id}", response_model=OrganizationPublic)
+def update_organization(
+    session: SessionDep,
+    organization: OrganizationUpdate,
+    organization_id: int
+    ):
+
+    organization_db = session.get(Organization, organization_id)
+
+    if not organization_db:
+        raise HTTPException(status_code=404, detail="Essa organização não existe")
+
+    organization_data = organization.model_dump(exclude_unset=True)
+
+    organization_db.sqlmodel_update(organization_data)
+
+    session.add(organization_db)
+    session.commit()
+    session.refresh(organization_db)
+
+    return organization_db
+
+
+

@@ -15,3 +15,6 @@ class OrganizationsPage(SQLModel):
 class OrganizationCreate(SQLModel):
     name: str = Field(max_length=50)
     store_password: bool = False
+
+class OrganizationUpdate(SQLModel):
+    name: str | None = Field(default=None, max_length=50)
