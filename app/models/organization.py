@@ -8,10 +8,10 @@ class Organization(SQLModel, table=True):
 class OrganizationPublic(SQLModel):
     name: str 
 
-class OrganizationsPage:
+class OrganizationsPage(SQLModel):
     items: list[OrganizationPublic]
     total: int
 
-class OrganizationCreate:
+class OrganizationCreate(SQLModel):
     name: str = Field(max_length=50)
     store_password: bool = False

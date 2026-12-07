@@ -5,7 +5,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse, RedirectResponse
 
 from .database import create_db_and_tables
-from .routers import clients, auth
+from .routers import organizations, auth, clients
 from .dependencies import current_user, optional_user
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
@@ -18,7 +18,8 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(lifespan=lifespan)
 app.include_router(auth.router)
-app.include_router(clients.router, dependencies=[Depends(current_user)])    
+app.include_router(clients.router, dependencies=[Depends(current_user)])
+app.include_router(organizations.router, dependencies=[Depends(current_user)])    
 
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 

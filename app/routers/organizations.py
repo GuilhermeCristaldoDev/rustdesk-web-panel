@@ -2,12 +2,12 @@ from fastapi import APIRouter, HTTPException, Query
 from typing import Annotated
 from sqlmodel import select, col, func
 
-from ..models.organization import Organization, OrganizationPublic, OrganizationCreate
+from ..models.organization import Organization, OrganizationPublic, OrganizationCreate, OrganizationsPage
 from ..database import SessionDep
 
 router = APIRouter(prefix="/organization", tags=["organizations"])
 
-@router.get("/", response_model=OrganizationPublic)
+@router.get("/", response_model=OrganizationsPage)
 def read_organization(
     session: SessionDep,
     offset: int = 0,
