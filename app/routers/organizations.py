@@ -1,8 +1,8 @@
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, HTTPException, Query
 from typing import Annotated
 from sqlmodel import select, col, func
 
-from ..models.organization import Organization, OrganizationPublic
+from ..models.organization import Organization, OrganizationPublic, OrganizationCreate
 from ..database import SessionDep
 
 router = APIRouter(prefix="/organization", tags=["organizations"])
@@ -21,3 +21,25 @@ def read_organization(
     total = session.exec(count_statement).one()
 
     return {"items": organizations, "total": total}
+
+@router.post("/", response_model=OrganizationPublic)
+def create_organization(
+    session: SessionDep,
+    organization: OrganizationCreate
+    ):
+
+    statement = select(Organization.name).where(Organization.name == organization.name)
+
+    organizaton_exists = session.exec(statement).first()
+
+    if organizaton_exists:
+        raise HTTPException(status_code=409, detail="Essse nome de organização já existe")
+
+    db_organization = Organization.model_validate(organization)
+
+    session.add(db_organization)
+    session.commit()
+    session.refresh(db_organization)
+
+    return db_organization
+    

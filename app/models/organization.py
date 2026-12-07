@@ -2,7 +2,7 @@ from sqlmodel import SQLModel, Field
 
 class Organization(SQLModel, table=True):
     id: int | None = Field(default=None, primary_key=True)
-    name: str = Field(max_length=50, index=True)
+    name: str = Field(max_length=50,unique=True, index=True)
     store_password: bool = False
 
 class OrganizationPublic(SQLModel):
@@ -11,3 +11,7 @@ class OrganizationPublic(SQLModel):
 class OrganizationsPage:
     items: list[OrganizationPublic]
     total: int
+
+class OrganizationCreate:
+    name: str = Field(max_length=50)
+    store_password: bool = False
