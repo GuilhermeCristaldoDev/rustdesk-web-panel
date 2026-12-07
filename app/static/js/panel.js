@@ -156,7 +156,6 @@ table.addEventListener("click", async event => {
                 const data = await response.json()
 
                 await navigator.clipboard.writeText(data.password)
-                window.location.href = `rustdesk://${id}`
 
                 setTimeout(async () => {
                 try {
@@ -166,6 +165,9 @@ table.addEventListener("click", async event => {
                 }
                 }, 15000);
             }
+
+            window.location.href = `rustdesk://${id}`
+            
         }catch(error) {
             showError(error)
         }
