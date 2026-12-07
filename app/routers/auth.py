@@ -2,7 +2,7 @@ from pydantic import BaseModel
 from fastapi import APIRouter, Response, HTTPException
 from sqlmodel import select, Field
 
-from ..models import User
+from ..models.user import User
 from ..database import SessionDep 
 from ..security import verify_password, create_token, DUMMY_HASH
 from ..config import COOKIE_EXPIRE_TIME

@@ -3,7 +3,7 @@ from sqlmodel import Session, select
 
 from .database import create_db_and_tables, engine
 from .security import hash_password
-from .models import User
+from .models.user import User
 
 def create_user():
     create_db_and_tables()

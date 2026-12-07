@@ -3,7 +3,7 @@ from fastapi import APIRouter, HTTPException, Query
 from sqlmodel import col, or_, select, func
 
 from ..database import SessionDep
-from ..models import Client, ClientCreate, ClientUpdate, ClientPublic, ClientCredentials, ClientPage
+from ..models.client import Client, ClientCreate, ClientUpdate, ClientPublic, ClientCredentials, ClientPage
 from ..security import encrypt_client_password, decrypt_client_password
 
 router = APIRouter(prefix="/clients", tags=["clients"])
@@ -47,7 +47,7 @@ def read_client(client_id: str, session: SessionDep):
     client = session.get(Client, client_id)
     if not client:
         raise HTTPException(status_code=404, detail="Cliente não encontrado")
-    return [client, ]
+    return client
 
 @router.get("/credentials/{client_id}", response_model=ClientCredentials)
 def read_credentials(client_id: str, session: SessionDep):

@@ -4,3 +4,10 @@ class Organization(SQLModel, table=True):
     id: int | None = Field(default=None, primary_key=True)
     name: str = Field(max_length=50, index=True)
     store_password: bool = False
+
+class OrganizationPublic(SQLModel):
+    name: str 
+
+class OrganizationsPage:
+    items: list[OrganizationPublic]
+    total: int
