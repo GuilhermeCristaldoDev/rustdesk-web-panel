@@ -69,7 +69,6 @@ def create_client(client: ClientCreate, session: SessionDep):
     if client_exists:
         raise HTTPException(status_code=409, detail="Este ID de conexão remota já está cadastrado")
 
-   
     organization = session.get(Organization, client.organization_id)
 
     if not organization:

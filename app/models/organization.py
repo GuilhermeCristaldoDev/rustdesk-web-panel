@@ -13,7 +13,7 @@ class OrganizationsPage(SQLModel):
     total: int
 
 class OrganizationCreate(SQLModel):
-    name: str = Field(max_length=50)
+    name: str = Field(min_length=1, max_length=50)
     store_password: bool = False
 
 class OrganizationUpdate(SQLModel):

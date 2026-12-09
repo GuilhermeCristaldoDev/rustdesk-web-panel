@@ -96,6 +96,12 @@ def update_organization(
 
     organization_data = organization.model_dump(exclude_unset=True)
 
+    if "name" in organization_data and organization_data["name"] != organization_db.name:
+        has_organization = session.exec(select(exists().where(col(Organization.name) == organization_data["name"]))).one()
+
+        if has_organization:
+            raise HTTPException(status_code=409, detail="Esse nome de organização já existe")
+
     organization_db.sqlmodel_update(organization_data)
 
     session.add(organization_db)
