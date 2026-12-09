@@ -4,6 +4,7 @@ from sqlmodel import col, or_, select, func
 
 from ..database import SessionDep
 from ..models.client import Client, ClientCreate, ClientUpdate, ClientPublic, ClientCredentials, ClientPage
+from ..models.organization import Organization
 from ..security import encrypt_client_password, decrypt_client_password
 
 router = APIRouter(prefix="/clients", tags=["clients"])
@@ -93,11 +94,20 @@ def update_client(client_id: str, client: ClientUpdate,session: SessionDep):
     client_db = session.get(Client, client_id)
     if not client_db:
         raise HTTPException(status_code=404, detail="Cliente não encontrado")
+    
     client_data = client.model_dump(exclude_unset=True)
+
+    org_id = client_data.get("organization_id", client_db.organization_id)
+    organization = session.get(Organization, org_id)
+
+    if not organization:
+        raise HTTPException(status_code=404, detail="Essa organização não existe")
 
     new_password = client_data.pop("password", None)
 
-    if new_password:
+    if not organization.store_password:
+        client_data["encrypted_password"] = None
+    elif new_password:
         client_data["encrypted_password"] = encrypt_client_password(new_password)
 
     client_db.sqlmodel_update(client_data)

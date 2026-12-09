@@ -64,6 +64,7 @@ class ClientUpdate(SQLModel):
     name: str | None = Field(default=None, max_length=50) 
     device: str | None = Field(default=None, max_length=50)
     password: RustDeskPassword = None
+    organization_id: int | None = None
 
 class ClientCredentials(SQLModel):
     password: RustDeskPassword
