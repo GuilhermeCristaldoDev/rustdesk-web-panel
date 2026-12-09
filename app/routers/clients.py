@@ -69,8 +69,14 @@ def create_client(client: ClientCreate, session: SessionDep):
     if client_exists:
         raise HTTPException(status_code=409, detail="Este ID de conexão remota já está cadastrado")
 
+   
+    organization = session.get(Organization, client.organization_id)
+
+    if not organization:
+        raise HTTPException(status_code=404, detail="Essa organização não existe")
+
     extra_data = {}
-    if client.password:
+    if client.password and organization.store_password:
         extra_data["encrypted_password"] = encrypt_client_password(client.password)
 
     db_client = Client.model_validate(client, update=extra_data)    
