@@ -35,3 +35,9 @@ def panel_page(user: str | None = Depends(optional_user)):
         return RedirectResponse("/") 
     return FileResponse(PAGES_DIR / "panel.html")
 
+@app.get("/organizations")
+def organization_page(user: str | None = Depends(current_user)):
+    if not user:
+        return RedirectResponse("/")
+    return FileResponse(PAGES_DIR / "organizations.html")
+

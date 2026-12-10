@@ -11,11 +11,13 @@ const inputId = document.getElementById('f-id')
 const buttonSave = document.getElementById('salvar')
 const clientsCount = document.getElementById('contagem')
 const dlgExclude = document.getElementById('dlg-excluir')
-const buttonLogout = document.getElementById('sair')
+const buttonLogout = document.getElementById('btn-sair')
 const statusDiv = document.getElementById('estado')
 const status = statusDiv.querySelector("p")
 const warn = document.getElementById('aviso')
 const searchBar = document.getElementById('busca')
+const pagination = document.getElementById('paginacao')
+const paginationInfo = document.getElementById('pag-info')
 
 const state = {
     currentPage: 1,
@@ -90,6 +92,9 @@ async function getClients(term = ""){
         clone.querySelector('.col-acesso').textContent = client.last_session? new Date(client.last_session).toLocaleDateString("pt-BR") : "-"
         table.appendChild(clone)
     });
+
+    pagination.hidden = false
+    paginationInfo.textContent = `Mostrando ${total} de ${total}`
 }
 
 function showStatus(message) {

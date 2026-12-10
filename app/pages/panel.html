@@ -13,24 +13,30 @@
 <body>
   <header class="topo">
     <div class="topo-in">
-     <div class="marca">
-        <div class="logo">
-          <img src="../static/src/logo_image.webp" alt="Pantaneira Digital" width="56" height="56">
-        </div>
-        <div>
-          <p class="marca-nome">Pantaneira Digital</p>
-          <p class="marca-sub">Acesso remoto</p>
+      <div class="topo-esq">
+        <div class="marca">
+          <div class="logo">
+            <img src="../static/src/logo_image.webp" alt="Pantaneira Digital">
+          </div>
+          <div>
+            <p class="marca-nome">Pantaneira Digital</p>
+            <p class="marca-sub">Acesso remoto</p>
+          </div>
         </div>
 
         <nav class="nav" aria-label="Navegação principal">
-          <a href="/panel" class="nav-link">Clientes</a>
-          <a href="/organizations" class="nav-link ativo" aria-current="page">Organizações</a>
+          <a href="/panel" class="nav-link ativo" aria-current="page">Home</a>
+          <a href="/organizations" class="nav-link">Organizações</a>
         </nav>
       </div>
 
-      <button type="button" class="btn-sair" id="sair">
-        <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4"/><path d="M16 8l4 4-4 4M20 12H9"/></svg>
-        Sair
+      <button type="button" class="btn-sair" id="btn-sair">
+        <svg class="i" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+          <polyline points="16 17 21 12 16 7"/>
+          <line x1="21" y1="12" x2="9" y2="12"/>
+        </svg>
+        <span>Sair</span>
       </button>
     </div>
   </header>
@@ -71,6 +77,14 @@
       <!-- Carregando / vazio / erro: o JS preenche o texto e tira o "hidden" -->
       <div class="estado" id="estado" role="status" hidden>
         <p>Nenhum cliente cadastrado.</p>
+      </div>
+
+      <div class="paginacao" id="paginacao" hidden>
+        <span id="pag-info">Mostrando 0 de 0</span>
+        <div class="pag-botoes">
+          <button type="button" class="btn btn-fantasma" id="btn-anterior" disabled>Anterior</button>
+          <button type="button" class="btn btn-fantasma" id="btn-proxima" disabled>Próxima</button>
+        </div>
       </div>
     </div>
   </main>

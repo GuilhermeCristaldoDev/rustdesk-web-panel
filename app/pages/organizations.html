@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://googleapis.com">
   <link rel="preconnect" href="https://gstatic.com" crossorigin>
   <link href="https://googleapis.com" rel="stylesheet">
-  <link rel="stylesheet" href="../static/css/painel.css">
+  <link rel="stylesheet" href="../static/css/panel.css">
 </head>
 <body>
 
@@ -26,7 +26,7 @@
         </div>
 
         <nav class="nav" aria-label="Navegação principal">
-          <a href="/panel" class="nav-link">Clientes</a>
+          <a href="/panel/" class="nav-link">Home</a>
           <a href="/organizations" class="nav-link ativo" aria-current="page">Organizações</a>
         </nav>
       </div>
@@ -57,6 +57,15 @@
         <span>Nova organização</span>
       </button>
     </div>
+
+    <label for="busca-org" class="sr-only">Buscar organização</label>
+    <input
+      type="search"
+      id="busca-org"
+      class="busca"
+      placeholder="Buscar organizações"
+      autocomplete="off"
+    >
 
     <div class="tabela">
       <table>
