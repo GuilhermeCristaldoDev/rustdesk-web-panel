@@ -6,7 +6,7 @@ from ..models.organization import Organization, OrganizationPublic, Organization
 from ..models.client import Client
 from ..database import SessionDep
 
-router = APIRouter(prefix="/organization", tags=["organizations"])
+router = APIRouter(prefix="/organizations", tags=["organizations"])
 
 @router.get("/", response_model=OrganizationsPage)
 def list_organizations(

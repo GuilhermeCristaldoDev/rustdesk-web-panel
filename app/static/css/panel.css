@@ -254,3 +254,128 @@ dialog .texto { margin: 0 0 8px; line-height: 1.5; color: var(--suave); }
 }
 
 @media (prefers-reduced-motion: reduce) { .aviso { transition: none; } }
+
+/* ---------- Navegação entre Clientes e Organizações ---------- */
+.topo-esq {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  min-width: 0;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nav-link {
+  padding: 8px 14px;
+  font-size: .95rem;
+  font-weight: 600;
+  color: #a9b8d3;
+  text-decoration: none;
+  border-radius: 8px;
+  transition: background .15s, color .15s;
+}
+
+.nav-link:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, .08);
+}
+
+.nav-link.ativo {
+  color: #fff;
+  background: rgba(255, 255, 255, .14);
+}
+
+/* ---------- Selos de Armazenamento de Senha ---------- */
+.selo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  font-size: .85rem;
+  font-weight: 600;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.selo .i { width: 15px; height: 15px; }
+
+.selo-sim {
+  color: #146c43;
+  background: #e6f4ea;
+}
+
+.selo-nao {
+  color: var(--suave);
+  background: #f1f5fb;
+}
+
+/* ---------- Paginação no rodapé da tabela ---------- */
+.paginacao {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 20px;
+  font-size: .9rem;
+  color: var(--suave);
+  background: #f7f9fd;
+  border-top: 1px solid var(--linha);
+}
+
+.pag-botoes {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pag-botoes .btn {
+  height: 34px;
+  padding: 0 12px;
+  font-size: .85rem;
+}
+
+/* ---------- Checkbox de Permissão no <dialog> ---------- */
+.check-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px;
+  background: #f7f9fd;
+  border: 1px solid var(--linha-forte);
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.check-card input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  flex: none;
+  accent-color: var(--azul);
+  cursor: pointer;
+}
+
+.check-titulo {
+  display: block;
+  font-size: .95rem;
+  font-weight: 600;
+  color: var(--marinho);
+}
+
+.check-desc {
+  display: block;
+  margin-top: 4px;
+  font-size: .82rem;
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--suave);
+}
+
+@media (max-width: 720px) {
+  .topo-esq { gap: 16px; }
+  .nav-link { padding: 6px 10px; font-size: .88rem; }
+}
