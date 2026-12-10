@@ -1,4 +1,5 @@
 import { api } from './api.js'
+import { formatDate, formatApiError } from './utils.js'
 
 const table = document.getElementById('linhas')
 const modelo = document.getElementById('modelo-linha')
@@ -12,9 +13,6 @@ const buttonSave = document.getElementById('salvar')
 const clientsCount = document.getElementById('contagem')
 const dlgExclude = document.getElementById('dlg-excluir')
 const buttonLogout = document.getElementById('btn-sair')
-const statusDiv = document.getElementById('estado')
-const status = statusDiv.querySelector("p")
-const warn = document.getElementById('aviso')
 const searchBar = document.getElementById('busca')
 const pagination = document.getElementById('paginacao')
 const paginationInfo = document.getElementById('pag-info')
@@ -79,6 +77,8 @@ async function getClients(term = ""){
     }
 
     hiddeStatus()
+
+    console.log(clients[0])
     
     clients.forEach(client => {
         const clone = modelo.content.cloneNode(true)
@@ -88,51 +88,15 @@ async function getClients(term = ""){
         clone.querySelector('.chip-id').textContent = client.id
         clone.querySelector('.col-nome').textContent = client.name
         clone.querySelector('.col-device').textContent = client.device || "-"
-        clone.querySelector('.col-criado').textContent = new Date(client.created_at).toLocaleDateString("pt-BR")
-        clone.querySelector('.col-acesso').textContent = client.last_session? new Date(client.last_session).toLocaleDateString("pt-BR") : "-"
+        clone.querySelector('.col-organization').textContent = client.organization_name
+        clone.querySelector('.col-criado').textContent = formatDate(client.created_at)
+        clone.querySelector('.col-acesso').textContent = client.last_session? formatDate(client.last_session) : "-"
         table.appendChild(clone)
     });
 
     pagination.hidden = false
     paginationInfo.textContent = `Mostrando ${total} de ${total}`
 }
-
-function showStatus(message) {
-    status.textContent = message
-    statusDiv.hidden = false
-}
-
-function hiddeStatus() {
-    status.textContent = ""
-    statusDiv.hidden = true
-}
-
-function showWarn(message) {
-    warn.textContent = message
-    warn.hidden = false
-    warn.classList.add("visivel")
-
-    setTimeout(() => {
-        hiddeWarn()
-    },3000)
-}
-
-function showError(error) {
-    warn.textContent = error.message
-    warn.hidden = false
-    warn.classList.add("visivel", "erro")
-
-    setTimeout(() => {
-        hiddeWarn()
-    },3000)
-}
-
-function hiddeWarn() {
-    warn.classList.remove("visivel")
-    warn.textContent = ""
-    warn.hidden = true
-}
-
 
 table.addEventListener("click", async event => {
     const button = event.target.closest("button")
@@ -317,27 +281,6 @@ async function showErrorValidationForm(res, inputToFocus) {
         inputToFocus.focus()
 }
 
-function formatApiError(detail) {
-    if (!detail) {
-        return "Erro inesperado"
-    }
-
-    if (typeof detail === "string") {
-        return detail
-    }
-
-    if (Array.isArray(detail)) {
-        return detail.map((err) => {
-            return err.msg
-        })
-    }
-
-    if (typeof detail === "object") {
-        return Object.values(detail).join(",")
-    }
-
-    return String(detail)
-}
 
 searchBar.addEventListener("input", (() => {
     let timer

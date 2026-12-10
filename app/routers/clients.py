@@ -17,7 +17,9 @@ def read_clients(
     limit: Annotated[int, Query(le=10)] = 10
     ):
 
-    statement = select(Client).order_by(col(Client.name).asc(), col(Client.id).desc())
+    statement = (
+        select(Client, Organization.name).join(Organization, col(Client.organization_id) == col(Organization.id)).order_by(col(Client.name).asc(), col(Client.id).desc()))
+    
     statement_to_count = select(Client.id)
 
     if search:
@@ -40,7 +42,13 @@ def read_clients(
     count_statement = select(func.count()).select_from(statement_to_count.subquery())
     total = session.exec(count_statement).one()
 
-    clients = session.exec(statement.offset(offset).limit(limit)).all()
+    results = session.exec(statement.offset(offset).limit(limit)).all()
+
+    clients = [
+        {**client.model_dump(), "organization_name": org_name}
+        for client, org_name in results
+    ]
+
     return {"items": clients, "total": total}
 
 @router.get("/{client_id}", response_model=ClientPublic)

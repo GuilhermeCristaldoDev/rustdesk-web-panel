@@ -51,7 +51,8 @@ class Client(ClientBase, table=True):
 
 class ClientPublic(ClientBase):
     created_at: datetime | None = None
-    last_session: datetime | None = None 
+    last_session: datetime | None = None
+    organization_name: str | None = None 
 
 class ClientPage(SQLModel):
     items: list[ClientPublic]
