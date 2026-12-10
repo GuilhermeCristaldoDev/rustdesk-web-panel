@@ -1,39 +1,48 @@
-const statusDiv = document.getElementById('estado')
-const status = statusDiv.querySelector("p")
-const warn = document.getElementById('aviso')
+const TIME_WARN_AND_ERRORS = 3000
 
-function showStatus(message) {
-    status.textContent = message
-    statusDiv.hidden = false
+export function showStatus(element, message) {
+    element.firstElementChild.textContent = message
+    element.hidden = false
 }
 
-function hiddeStatus() {
-    status.textContent = ""
-    statusDiv.hidden = true
+export function hiddeStatus(element) {
+    element.hidden = true
+    element.firstElementChild.textContent = ""
 }
 
-function showWarn(message) {
-    warn.textContent = message
-    warn.hidden = false
-    warn.classList.add("visivel")
+export function showWarn(element, message) {
+    element.textContent = message
+    element.hidden = false
+    element.classList.add("visivel")
 
     setTimeout(() => {
-        hiddeWarn()
-    },3000)
+        hiddeWarnOrError(element)
+    },TIME_WARN_AND_ERRORS)
 }
 
-function showError(error) {
-    warn.textContent = error.message
-    warn.hidden = false
-    warn.classList.add("visivel", "erro")
+
+export function showError(element, error) {
+    element.textContent = error.message
+    element.hidden = false
+    element.classList.add("visivel", "erro")
 
     setTimeout(() => {
-        hiddeWarn()
-    },3000)
+        hiddeWarnOrError(element)
+    },TIME_WARN_AND_ERRORS)
 }
 
-function hiddeWarn() {
-    warn.classList.remove("visivel")
-    warn.textContent = ""
-    warn.hidden = true
+export function hiddeWarnOrError(element) {
+    element.classList.remove("visivel")
+    element.textContent = ""
+    element.hidden = true
+}
+
+export async function showErrorValidationForm(erroFormElement, res, inputToFocus) {
+    const data = await res.json()
+    const detail = data.detail
+
+    erroFormElement.textContent = formatApiError(detail)
+    erroFormElement.hidden = false
+    if (inputToFocus)
+        inputToFocus.focus()
 }

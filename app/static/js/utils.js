@@ -1,5 +1,5 @@
 export function formatDate(date) {
-    return new Date(date).toLocaleString("pt-BR")
+    return new Date(date).toLocaleDateString("pt-BR")
 }
 
 export function formatApiError(detail) {

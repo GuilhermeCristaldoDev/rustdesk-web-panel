@@ -1,5 +1,6 @@
 import { api } from './api.js'
 import { formatDate, formatApiError } from './utils.js'
+import { showError, showStatus, showWarn, hiddeStatus } from './ui.js'
 
 const table = document.getElementById('linhas')
 const modelo = document.getElementById('modelo-linha')
@@ -16,6 +17,9 @@ const buttonLogout = document.getElementById('btn-sair')
 const searchBar = document.getElementById('busca')
 const pagination = document.getElementById('paginacao')
 const paginationInfo = document.getElementById('pag-info')
+const statusDiv = document.getElementById('estado')
+const warn = document.getElementById('aviso')
+
 
 const state = {
     currentPage: 1,
@@ -32,7 +36,7 @@ async function getClients(term = ""){
     const { signal } = state.currentController
 
     table.textContent = ""
-    showStatus("Carregando...")
+    showStatus(statusDiv ,"Carregando...")
 
     let cleanTerm = term.trim()
     const params = new URLSearchParams()
@@ -55,13 +59,13 @@ async function getClients(term = ""){
         response = await api(url, "GET", null, null, signal)
 
         if (!response.ok) { 
-            showStatus("Nenhum cliente encontrado")
-            showWarn("Erro ao buscar clientes")
+            showStatus(statusDiv, "Nenhum cliente encontrado")
+            showWarn(warn, "Erro ao buscar clientes")
             return
         }
     } catch(error) {
-        showStatus("Nenhum cliente encontrado")
-        showError(error)
+        showStatus(statusDiv, "Nenhum cliente encontrado")
+        showError(erroForm, error)
         return
     }
         
@@ -72,13 +76,12 @@ async function getClients(term = ""){
     clientsCount.textContent = `${total} ${total == 1 ? "cliente" : "clientes"}`
 
     if (total == 0) {
-        showStatus("Nenhum cliente encontrado")
+        showStatus(statusDiv, "Nenhum cliente encontrado")
+        pagination.hidden = true
         return
     }
 
-    hiddeStatus()
-
-    console.log(clients[0])
+    hiddeStatus(statusDiv)
     
     clients.forEach(client => {
         const clone = modelo.content.cloneNode(true)
@@ -94,8 +97,8 @@ async function getClients(term = ""){
         table.appendChild(clone)
     });
 
-    pagination.hidden = false
     paginationInfo.textContent = `Mostrando ${total} de ${total}`
+    pagination.hidden = false
 }
 
 table.addEventListener("click", async event => {
@@ -118,7 +121,7 @@ table.addEventListener("click", async event => {
             if (response.status == 404) {
                 const data = await response.json()
              
-                showWarn(formatApiError(data.detail))
+                showWarn(warn, formatApiError(data.detail))
             }
 
             if (response.ok) {
@@ -130,7 +133,7 @@ table.addEventListener("click", async event => {
                 try {
                     await navigator.clipboard.writeText("")
                 } catch(error) {
-                    showWarn(formatApiError(error))
+                    showWarn(warn, formatApiError(error))
                 }
                 }, 15000);
             }
@@ -138,7 +141,7 @@ table.addEventListener("click", async event => {
             window.location.href = `rustdesk://${id}`
             
         }catch(error) {
-            showError(error)
+            showError(warn, error)
         }
 
     } else if (typeButton == "edit"){
@@ -182,7 +185,7 @@ dlgExclude.addEventListener("click", async event => {
             if (response.status == 404) {
                 const data = await response.json()
 
-                showWarn(formatApiError(data.detail))
+                showWarn(warn, formatApiError(data.detail))
             }
 
             if (response.ok) {
@@ -190,7 +193,7 @@ dlgExclude.addEventListener("click", async event => {
             }
 
         } catch(error) {
-            showError(error)
+            showError(warn, error)
         }
         
     } 
@@ -200,7 +203,6 @@ dlgExclude.addEventListener("click", async event => {
 
 newClientButton.addEventListener("click", () => {
     mountCreateForm()
-    
     dlgClient.showModal()
 })
 
@@ -238,11 +240,11 @@ form.addEventListener("submit", async (event) => {
         }
     
         if (response.status === 422) {
-            showErrorValidationForm(response)
+            showErrorValidationForm(erroForm, response)
         }
 
         if (response.status === 409) {
-            showErrorValidationForm(response, inputId)
+            showErrorValidationForm(erroForm, response, inputId)
         }
 
         if (response.ok) {
@@ -250,7 +252,7 @@ form.addEventListener("submit", async (event) => {
             getClients(searchBar.value)
         }   
     } catch (error) {
-        showError(error)
+        showError(erroForm, error)
     } finally {
         buttonSave.disabled = false
         dlgClient.close()   
@@ -266,21 +268,10 @@ buttonLogout.addEventListener("click", async () => {
             window.location.href = "/"
         }
     }catch(error){ 
-        showError(error)
+        showError(warn, error)
     }
 
 })
-
-async function showErrorValidationForm(res, inputToFocus) {
-    const data = await res.json()
-    const detail = data.detail
-
-    erroForm.textContent = formatApiError(detail)
-    erroForm.hidden = false
-    if (inputToFocus)
-        inputToFocus.focus()
-}
-
 
 searchBar.addEventListener("input", (() => {
     let timer
