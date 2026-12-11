@@ -1,10 +1,15 @@
 import { api } from "./api.js"
+import { showError } from "./ui.js"
+import { formatApiError } from "./utils.js"
 
 const organizationsTemplate = document.getElementById("modelo-org")
 const organizationsTable = document.getElementById("lista-organizacoes")
 const orgCount = document.getElementById("contagem")
 const noOrgs = document.getAnimations("estado-vazio")
 const paginationDiv = document.getElementById("paginacao")
+const newOrgButton = document.getElementById("nova-org")
+const dlgNewORg = document.getElementById("dialog-criar")
+const warn = document.getElementById("aviso")
 
 const state = {
     organizations: new Map(),
@@ -40,7 +45,7 @@ async function getOrganizations() {
     try{
         response = await api(`/organizations/?${queryParams}`, "GET", null, null,  signal)
     }catch(error) {
-        console.log(error.message)
+        showError(warn, formatApiError(error))
     }
 
     if (response.ok) {
@@ -94,5 +99,10 @@ function mountOrganizationsView() {
     paginationDiv.querySelector("span").textContent = `Mostrando ${state.totalOrganizations} de ${state.totalOrganizations}`
 
 }
+
+
+newOrgButton.addEventListener("click", () => {
+    dlgNewORg.showModal()
+})
 
 await getOrganizations()
