@@ -23,6 +23,16 @@ def list_organizations(
 
     return {"items": organizations, "total": total}
 
+@router.get("/list_all", response_model=list[Organization])
+def list_all_organizaionts(
+    session: SessionDep
+    ):
+    statement = select(Organization).order_by(col(Organization.name).asc(), col(Organization.id).asc())
+
+    organizations = session.exec(statement).all()
+
+    return organizations
+
 @router.get("/{organization_id}", response_model=OrganizationPublic)
 def read_organization(
     session: SessionDep,
