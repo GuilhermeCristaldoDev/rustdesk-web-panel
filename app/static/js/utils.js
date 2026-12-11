@@ -1,5 +1,5 @@
 export function formatDate(date) {
-    return new Date(date).toLocaleDateString("pt-BR")
+    return new Date(date).toLocaleDateString("pt-BR", { timeZone: "UTC" })
 }
 
 export function formatApiError(detail) {
