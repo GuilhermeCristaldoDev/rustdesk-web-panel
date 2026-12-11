@@ -1,6 +1,6 @@
 import { api } from './api.js'
 import { formatDate, formatApiError } from './utils.js'
-import { showError, showStatus, showWarn, hiddeStatus } from './ui.js'
+import { showError, showStatus, showWarn, hiddeStatus, showErrorValidationForm } from './ui.js'
 
 const table = document.getElementById('linhas')
 const modelo = document.getElementById('modelo-linha')
@@ -23,6 +23,7 @@ const organizationsOption = document.getElementById('organizations-option')
 
 const state = {
     clients: new Map,
+    totalClients: 0,
     organizations: new Map,
     currentPage: 1,
     LIMIT: 10,
@@ -33,6 +34,9 @@ async function getClients(term = ""){
     if (state.currentController) {
         state.currentController.abort()
     }
+
+    state.clients.clear()
+    state.total = 0
 
     state.currentController = new AbortController()
     const { signal } = state.currentController
@@ -73,11 +77,11 @@ async function getClients(term = ""){
         
     const data = await response.json()
     const clients = data.items
-    const total = data.total
+    state.totalClients = data.total
 
-    clientsCount.textContent = `${total} ${total == 1 ? "cliente" : "clientes"}`
+    clientsCount.textContent = `${state.totalClients} ${state.totalClients == 1 ? "cliente" : "clientes"}`
 
-    if (total == 0) {
+    if (state.totalClients == 0) {
         showStatus(statusDiv, "Nenhum cliente encontrado")
         pagination.hidden = true
         return
@@ -89,7 +93,7 @@ async function getClients(term = ""){
         state.clients.set(client.id,  client)
     })
 
-    mountClientsView(state.clients, total)
+    mountClientsView(state.clients, state.totalClients)
 }
 
 async function getOrganizations() {
@@ -217,6 +221,7 @@ function mountCreateForm() {
     dlgClient.querySelector("#f-nome").required = true
     dlgClient.querySelector("#f-id").disabled = false
     dlgClient.querySelector("#dica-senha").hidden = true
+    dlgClient.querySelector("#senha").hidden = true
 }
 
 dlgExclude.addEventListener("click", async event => {
@@ -237,7 +242,7 @@ dlgExclude.addEventListener("click", async event => {
             }
 
             if (response.ok) {
-                await getClients(searchBar.value)
+                getClients(searchBar.value)
             }
 
         } catch(error) {
@@ -309,8 +314,9 @@ form.addEventListener("submit", async (event) => {
         showError(erroForm, error)
     } finally {
         buttonSave.disabled = false
-        dlgClient.close()   
     }
+
+    dlgClient.close()   
 })
 
 function getModifiedFields(data, clientId) {
@@ -322,8 +328,9 @@ function getModifiedFields(data, clientId) {
         changes.name = data.name
     }
 
-    if (data.device !== client.device) {
-        changes.device = data.device
+    const currentDevice = data.device ? data.device.trim() : null
+    if (currentDevice !== client.device) {
+        changes.device = currentDevice
     }
 
     if (Number(data.organization_id) !== client.organization_id) {
@@ -374,10 +381,10 @@ organizationsOption.addEventListener("change", (e) => {
 })
 
 
-await Promise.all[
+await Promise.all([
     getClients(),
     getOrganizations()
-]
+])
 
 
 

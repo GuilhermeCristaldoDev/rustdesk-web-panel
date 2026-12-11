@@ -157,6 +157,7 @@ th:last-child, td:last-child { padding-right: 20px; }
 .col-id { white-space: nowrap; }
 .col-nome { font-weight: 600; color: var(--marinho); overflow-wrap: anywhere; }
 .col-device { color: var(--suave); overflow-wrap: anywhere; }
+.col-organization { color: var(--suave);}
 .col-data { white-space: nowrap; color: var(--suave); font-variant-numeric: tabular-nums; }
 .col-acoes { text-align: right; }
 .chip-id {
