@@ -108,6 +108,12 @@
         <input id="f-device" name="device" maxlength="50" placeholder="Ex: Notebook Dell">
       </div>
       <div class="campo">
+        <label for="f-organization">Organização</label>
+        <select name="select-organizations" id="organizations-option">
+          <option value="" disabled selected>Selecione uma organização...</option>
+        </select>
+      </div>
+      <div class="campo" id="senha">
         <label for="f-senha">Senha (pelo menos 8 caracteres)</label>
         <input id="f-senha" name="password" type="password" pattern=".{8,64}" maxlength="64" autocomplete="one-time-code">
         <div class="senha-regra">

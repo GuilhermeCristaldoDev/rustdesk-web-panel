@@ -19,9 +19,11 @@ const pagination = document.getElementById('paginacao')
 const paginationInfo = document.getElementById('pag-info')
 const statusDiv = document.getElementById('estado')
 const warn = document.getElementById('aviso')
-
+const organizationsOption = document.getElementById('organizations-option')
 
 const state = {
+    clients: new Map,
+    organizations: new Map,
     currentPage: 1,
     LIMIT: 10,
     currentController: null
@@ -82,7 +84,52 @@ async function getClients(term = ""){
     }
 
     hiddeStatus(statusDiv)
-    
+
+    clients.forEach(client => {
+        state.clients.set(client.id,  client)
+    })
+
+    mountClientsView(state.clients, total)
+}
+
+async function getOrganizations() {
+    let response
+
+    try{
+        response = await api("/organizations/list_all", "GET")
+    }catch(error) {
+        showError(warn, formatApiError(error))
+    }
+
+    if (response.ok) {
+        const data  = await response.json()
+
+        data.forEach(organization => {
+            state.organizations.set(organization.id, organization)
+        })
+
+        mountOrganizationsDropDown()
+    }
+}
+
+function mountOrganizationsDropDown() {
+
+    state.organizations.forEach(organization => {
+        const option = document.createElement('option')
+        option.setAttribute("value", organization.id)
+        option.textContent = organization.name
+
+        organizationsOption.appendChild(option)
+    })
+}
+
+function syncPasswordForm(orgId, input) {
+    let org = state.organizations.get(parseInt(orgId))
+
+    input.hidden = org.store_password ? false : true
+}
+
+function mountClientsView(clients, total) {
     clients.forEach(client => {
         const clone = modelo.content.cloneNode(true)
 
@@ -145,7 +192,7 @@ table.addEventListener("click", async event => {
         }
 
     } else if (typeButton == "edit"){
-        mountEditForm(line)
+        mountEditForm(state.clients.get(id))
 
         dlgClient.showModal()
     }
@@ -154,12 +201,13 @@ table.addEventListener("click", async event => {
 function mountEditForm(client) {
     dlgClient.dataset.type = "edit"
     dlgClient.querySelector("#dlg-titulo").textContent = "Editar Cliente"
-    dlgClient.querySelector("#f-id").value = client.dataset.id
+    dlgClient.querySelector("#f-id").value = client.id
     dlgClient.querySelector("#f-id").disabled = true
-    dlgClient.querySelector("#f-nome").value = client.querySelector(".col-nome").textContent
+    dlgClient.querySelector("#f-nome").value = client.name
     dlgClient.querySelector("#f-nome").required = false
-    let deviceName = client.querySelector(".col-device").textContent 
-    dlgClient.querySelector("#f-device").value = deviceName == "-" ? "" : deviceName   
+    dlgClient.querySelector("#f-device").value = client.device == "-" ? "" : client.device
+    dlgClient.querySelector("#organizations-option").value = client.organization_id
+    syncPasswordForm(client.organization_id, dlgClient.querySelector("#senha"))
     dlgClient.querySelector("#dica-senha").hidden = false
 }
 
@@ -220,11 +268,15 @@ form.addEventListener("submit", async (event) => {
     event.preventDefault()
     buttonSave.disabled = true
 
-    const dados = Object.fromEntries(new FormData(form))
+    const formData = Object.fromEntries(new FormData(form))
 
-    for (const [chave, valor] of Object.entries(dados)) {
-        if(valor.trim() === "" || valor === undefined) {
-            delete dados[chave]
+
+    for (const [chave, valor] of Object.entries(formData)) {
+        if (chave === "select-organizations") {
+            formData["organization_id"] = formData[chave]
+            delete formData[chave]
+        } else if(valor.trim() === "" || valor === undefined) {
+            delete formData[chave]
         }
     }
 
@@ -232,11 +284,13 @@ form.addEventListener("submit", async (event) => {
 
     try {
         if (dlgClient.dataset.type == "create") {
-            response = await api("/clients/", "POST", dados)
+            response = await api("/clients/", "POST", formData)
         } else if (dlgClient.dataset.type == "edit"){
             const id = dlgClient.querySelector("#f-id").value
-           
-            response = await api(`/clients/${id}`, "PATCH", dados)
+
+            const newData = getModifiedFields(formData, id)
+
+            response = await api(`/clients/${id}`, "PATCH", newData)
         }
     
         if (response.status === 422) {
@@ -258,6 +312,30 @@ form.addEventListener("submit", async (event) => {
         dlgClient.close()   
     }
 })
+
+function getModifiedFields(data, clientId) {
+    const client = state.clients.get(clientId)
+
+
+    let changes = {}
+    if (data.name !== client.name) {
+        changes.name = data.name
+    }
+
+    if (data.device !== client.device) {
+        changes.device = data.device
+    }
+
+    if (Number(data.organization_id) !== client.organization_id) {
+        changes.organization_id = data.organization_id
+    }
+
+    if (data.password) {
+        changes.password = data.password
+    }
+
+    return changes
+}
 
 
 buttonLogout.addEventListener("click", async () => {
@@ -291,7 +369,15 @@ searchBar.addEventListener("input", (() => {
     }
 })())
 
+organizationsOption.addEventListener("change", (e) => {
+    syncPasswordForm(e.target.value ,dlgClient.querySelector("#senha"))
+})
 
-getClients()
+
+await Promise.all[
+    getClients(),
+    getOrganizations()
+]
+
 
 
