@@ -375,6 +375,21 @@ dialog .texto { margin: 0 0 8px; line-height: 1.5; color: var(--suave); }
   color: var(--suave);
 }
 
+select {
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--borda, #ccc);
+  border-radius: 6px;
+  background-color: var(--fundo-input, #fff);
+  color: inherit;
+  font: inherit;
+}
+
+select:focus {
+  outline: 2px solid var(--cor-primaria, #2563eb);
+  border-color: transparent;
+}
+
 @media (max-width: 720px) {
   .topo-esq { gap: 16px; }
   .nav-link { padding: 6px 10px; font-size: .88rem; }
