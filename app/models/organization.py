@@ -9,7 +9,7 @@ class OrganizationPublic(SQLModel):
     name: str 
 
 class OrganizationsPage(SQLModel):
-    items: list[OrganizationPublic]
+    items: list[Organization]
     total: int
 
 class OrganizationCreate(SQLModel):
