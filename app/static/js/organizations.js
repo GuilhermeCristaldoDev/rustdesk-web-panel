@@ -5,7 +5,7 @@ import { formatApiError } from "./utils.js"
 const organizationsTemplate = document.getElementById("modelo-org")
 const organizationsTable = document.getElementById("lista-organizacoes")
 const orgCount = document.getElementById("contagem")
-const noOrgs = document.getAnimations("estado-vazio")
+const noOrgs = document.getElementById("estado-vazio")
 const paginationDiv = document.getElementById("paginacao")
 const newOrgButton = document.getElementById("nova-org")
 const dlgNewORg = document.getElementById("dialog-criar")
@@ -56,6 +56,7 @@ async function getOrganizations() {
 
         if (state.totalOrganizations == 0) {
             noOrgs.hidden = false
+            orgCount.textContent = `${0} organizações`
             paginationDiv.hidden = true
             return
         }
