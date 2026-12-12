@@ -6,9 +6,6 @@ from .config import JWT_SECRET, TOKEN_HOURS, ALGORITHM, PASSWORD_KEY
 
 _ph = PasswordHash.recommended()
 
-if PASSWORD_KEY:
-    f = Fernet(PASSWORD_KEY)
-
 def hash_password(password: str) -> str:
     return _ph.hash(password)
 
