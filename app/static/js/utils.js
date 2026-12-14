@@ -23,3 +23,26 @@ export function formatApiError(detail) {
 
     return String(detail)
 }
+
+export function updatePageUrl({ page = 1, search = ""}, replace = false) {
+    const url = new URL(window.location)
+
+    if (page > 1) {
+        url.searchParams.set("page", page)
+    } else {
+        url.searchParams.delete("page")
+    }
+
+    const cleanParam = search.trim()
+    if (cleanParam) {
+        url.searchParams.set("search", cleanParam)
+    } else {
+        url.searchParams.delete("search")
+    }
+
+    if (replace) {
+        window.history.replaceState({ page, search: cleanParam}, "", url)
+    } else {
+        window.history.pushState({ page, search: cleanParam }, "", url)
+    }
+}

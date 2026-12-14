@@ -1,12 +1,12 @@
 import { api } from "./api.js"
 import { hiddeWarnOrError, showError, showErrorValidationForm, showWarn } from "./ui.js"
-import { formatApiError } from "./utils.js"
+import { formatApiError, updatePageUrl } from "./utils.js"
 
+//organizations table elements
+const orgCount = document.getElementById("contagem")
 const organizationsTemplate = document.getElementById("modelo-org")
 const organizationsTable = document.getElementById("lista-organizacoes")
-const orgCount = document.getElementById("contagem")
 const noOrgs = document.getElementById("estado-vazio")
-const paginationDiv = document.getElementById("paginacao")
 
 const newOrgButton = document.getElementById("btn-nova-org")
 const deleteOrgButton = document.getElementById("btn-confirmar-excluir")
@@ -17,7 +17,7 @@ const dlgEditOrg = document.getElementById("dialog-editar")
 const dlgDeleteOrg = document.getElementById("dialog-excluir")
 
 //all buttons to close modals
-const buttonsClose = document.querySelectorAll('[data-fechar')
+const buttonsClose = document.querySelectorAll('data-fechar')
 
 const warn = document.getElementById("aviso")
 const errorModalCreate = document.getElementById("erro-criar")
@@ -27,17 +27,21 @@ const errorModalEdit = document.getElementById("erro-editar")
 const formCreate = document.getElementById("form-criar")
 const formEdit = document.getElementById("form-editar")
 
+//pagination elements
+const paginationDiv = document.getElementById("paginacao")
 const nextButton = document.getElementById("btn-proxima")
 const previusButton = document.getElementById("btn-anterior")
+
+const urlParams = new URLSearchParams(window.location.search)
+const initalPage = Math.max(1, parseInt(urlParams.get("page")) || 1)
 
 const state = {
     organizations: new Map(),
     filtering: {
-        currentPage: 1,
+        currentPage: initalPage,
         limit: 10
     },
     totalOrganizations: 0,
-    totalOrganizationsPage: 0,
     currentController: null,
     currentEditingOrg: null,
     currentToDelete: null,
@@ -68,6 +72,7 @@ async function getOrganizations() {
     try{
         response = await api(`/organizations/?${queryParams}`, "GET", null, null,  signal)
     }catch(error) {
+        if (error.name === "AbortError") return
         showError(warn, formatApiError(error))
     }
 
@@ -76,21 +81,22 @@ async function getOrganizations() {
 
         const orgs = data.items
         state.totalOrganizations = data.total
-        state.totalOrganizationsPage = orgs.length
 
         if (state.totalOrganizations == 0) {
             noOrgs.hidden = false
-            orgCount.textContent = `${0} organizações`
+            orgCount.textContent = `0 organizações`
             paginationDiv.hidden = true
             return
         }
 
-        if (state.totalOrganizations > 10 && state.totalOrganizationsPage >= 10) {
-            nextButton.disabled = false
-        } else {
-            state.filtering.currentPage = 1
-            nextButton.disabled = true
-        }
+       noOrgs.hidden = true
+
+       const totalPages = Math.ceil(state.totalOrganizations / state.filtering.limit)
+       if (state.filtering.currentPage > totalPages) {
+            state.filtering.currentPage = totalPages
+            updatePageUrl(state.filtering.currentPage)
+            return getOrganizations()
+       }
 
         orgCount.textContent = `${state.totalOrganizations} ${state.totalOrganizations == 1 ? "organização" : "organizações"}`
 
@@ -126,12 +132,21 @@ function mountOrganizationsView() {
          organizationsTable.appendChild(row)
     })
 
-    paginationDiv.hidden = false
+    const { currentPage, limit} = state.filtering
+    const total = state.totalOrganizations
+    const totalPages = Math.ceil(total / limit)
+
+    const start = (currentPage - 1) * limit + 1
+    const end = Math.min(currentPage * limit, total)
 
     paginationDiv.querySelector("span").textContent = 
-        `Mostrando ${state.totalOrganizationsPage} 
-         de ${state.totalOrganizations}`
+        `Mostrando ${start} a ${end} 
+         de ${total}`
 
+    previusButton.disabled = currentPage <= 1
+    nextButton.disabled = currentPage >= totalPages 
+
+    paginationDiv.hidden = false
 }
 
 
@@ -175,26 +190,19 @@ nextButton.addEventListener("click", (event) => {
     event.preventDefault()
 
     state.filtering.currentPage += 1
-
-    getOrganizations()
-
-    if (state.filtering.currentPage > 1) {
-        previusButton.disabled = false
-    }
-    
+    updatePageUrl(state.filtering.currentPage)
+    getOrganizations()   
 })
 
 previusButton.addEventListener("click", (event) => {
     event.preventDefault()
 
-    state.filtering.currentPage -= 1
-
-    getOrganizations()
-
-     if (state.filtering.currentPage <= 1) {
-        previusButton.disabled = true
-        return
-    } 
+    if (state.filtering.currentPage > 1) {
+        state.filtering.currentPage -= 1
+        updatePageUrl(state.filtering.currentPage)
+        return getOrganizations()
+    }
+   
 })
 
 organizationsTable.addEventListener("click", (event) => {
@@ -295,6 +303,12 @@ deleteOrgButton.addEventListener("click", async  () => {
     if (response.status == 404) {
         showError(warn, response)
     }
+})
+
+window.addEventListener("popstate", () => {
+    const params = new URLSearchParams(window.location.search)
+    state.filtering.currentPage = Math.max(1, parseInt(params.get("page")) || 1)
+    getOrganizations()
 })
 
 

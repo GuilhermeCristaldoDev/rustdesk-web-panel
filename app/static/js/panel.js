@@ -21,12 +21,17 @@ const statusDiv = document.getElementById('estado')
 const warn = document.getElementById('aviso')
 const organizationsOption = document.getElementById('organizations-option')
 
+const urlParams = new URLSearchParams(window.location.search)
+const initalPage = Math.max(1, parseInt(urlParams.get("page")) || 1)
+
 const state = {
     clients: new Map,
-    totalClients: 0,
     organizations: new Map,
-    currentPage: 1,
-    LIMIT: 10,
+    filtering: {
+        currentPage: initalPage,
+        LIMIT: 10,
+    },
+    totalClients: 0,
     currentController: null
 }
 
@@ -36,7 +41,7 @@ async function getClients(term = ""){
     }
 
     state.clients.clear()
-    state.total = 0
+    state.totalClients = 0
 
     state.currentController = new AbortController()
     const { signal } = state.currentController
@@ -63,15 +68,15 @@ async function getClients(term = ""){
 
     try {
         response = await api(url, "GET", null, null, signal)
-
-        if (!response.ok) { 
-            showStatus(statusDiv, "Nenhum cliente encontrado")
-            showWarn(warn, "Erro ao buscar clientes")
-            return
-        }
     } catch(error) {
         showStatus(statusDiv, "Nenhum cliente encontrado")
         showError(erroForm, error)
+        return
+    }
+
+    if (!response.ok) { 
+        showStatus(statusDiv, "Nenhum cliente encontrado")
+        showWarn(warn, "Erro ao buscar clientes")
         return
     }
         
@@ -93,7 +98,7 @@ async function getClients(term = ""){
         state.clients.set(client.id,  client)
     })
 
-    mountClientsView(state.clients, state.totalClients)
+    mountClientsView()
 }
 
 async function getOrganizations() {
@@ -133,7 +138,9 @@ function syncPasswordForm(orgId, input) {
     input.hidden = org.store_password ? false : true
 }
 
-function mountClientsView(clients, total) {
+function mountClientsView() {
+    const clients = state.clients
+
     clients.forEach(client => {
         const clone = modelo.content.cloneNode(true)
 
@@ -148,7 +155,7 @@ function mountClientsView(clients, total) {
         table.appendChild(clone)
     });
 
-    paginationInfo.textContent = `Mostrando ${total} de ${total}`
+    paginationInfo.textContent = `Mostrando ${state.totalClients} de ${state.totalClients}`
     pagination.hidden = false
 }
 
