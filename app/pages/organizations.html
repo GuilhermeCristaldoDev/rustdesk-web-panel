@@ -4,9 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Organizações · Pantaneira Digital</title>
-  <link rel="preconnect" href="https://googleapis.com">
   <link rel="preconnect" href="https://gstatic.com" crossorigin>
-  <link href="https://googleapis.com" rel="stylesheet">
   <link rel="stylesheet" href="../static/css/panel.css">
 </head>
 <body>
@@ -135,8 +133,8 @@
       <input type="hidden" id="editar-id">
 
       <div class="campo">
-        <label for="editar-nome">Nome da organização</label>
-        <input type="text" id="editar-nome" name="name" required>
+        <label for="editar-nome" >Nome da organização</label>
+        <input type="text" id="editar-nome" minlength="2" maxlength="50" name="name" required>
       </div>
 
       <div class="campo">
@@ -177,12 +175,12 @@
             <svg class="i" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
             </span>
             </td>
-            <td class="col-acoes">
-              <div class="acoes">
-                <button type="button" class="btn-icone" title="Editar nome" aria-label="Editar nome">
+            <td class="col-acoes" >
+              <div class="acoes" id="acoes">
+                <button type="button" class="btn-icone" id="edit" title="Editar nome" aria-label="Editar nome">
                   <svg class="i" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
                 </button>
-                <button type="button" class="btn-icone excluir" title="Excluir organização" aria-label="Excluir organização">
+                <button type="button" class="btn-icone excluir" id="delete" title="Excluir organização" aria-label="Excluir organização">
                   <svg class="i" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
                 </button>
               </div>

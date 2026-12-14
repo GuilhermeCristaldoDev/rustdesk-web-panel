@@ -23,8 +23,19 @@ export function showWarn(element, message) {
 }
 
 
-export function showError(element, error) {
-    element.textContent = error.message
+export async function showError(element, error) {
+    let normalError = error
+    let apiError = null
+
+    if (typeof error !== "string") {
+        const data = await error.json()
+        const detail = data.detail
+
+        apiError = formatApiError(detail)
+    } 
+
+
+    element.textContent = apiError ? apiError : normalError
     element.hidden = false
     element.classList.add("visivel", "erro")
 
@@ -34,7 +45,7 @@ export function showError(element, error) {
 }
 
 export function hiddeWarnOrError(element) {
-    element.classList.remove("visivel")
+    element.classList.remove("visivel", "erro")
     element.textContent = ""
     element.hidden = true
 }

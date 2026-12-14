@@ -141,10 +141,10 @@ input[readonly] { color: var(--suave); background: #f1f5fb; }
 }
 
 /* ---------- Tabela ---------- */
-.tabela { background: #fff; border: 1px solid var(--linha); border-radius: 12px; overflow-x: auto; }
+.tabela { background: #fff; border: 1px solid var(--linha); border-radius: 12px; overflow-x: auto; text-align: center;}
 table { width: 100%; border-collapse: collapse; }
 th {
-  padding: 12px 14px; text-align: left; white-space: nowrap;
+  padding: 12px 14px; text-align: center; white-space: nowrap;
   font-size: .82rem; font-weight: 600; color: var(--suave);
   background: #f7f9fd; border-bottom: 1px solid var(--linha);
 }
@@ -294,6 +294,8 @@ dialog .texto { margin: 0 0 8px; line-height: 1.5; color: var(--suave); }
 .selo {
   display: inline-flex;
   align-items: center;
+  min-width: 170px;
+  text-align: center;
   gap: 6px;
   padding: 4px 10px;
   font-size: .85rem;

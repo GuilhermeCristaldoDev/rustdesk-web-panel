@@ -1,5 +1,5 @@
 import { api } from "./api.js"
-import { hiddeWarnOrError, showError, showErrorValidationForm } from "./ui.js"
+import { hiddeWarnOrError, showError, showErrorValidationForm, showWarn } from "./ui.js"
 import { formatApiError } from "./utils.js"
 
 const organizationsTemplate = document.getElementById("modelo-org")
@@ -7,11 +7,26 @@ const organizationsTable = document.getElementById("lista-organizacoes")
 const orgCount = document.getElementById("contagem")
 const noOrgs = document.getElementById("estado-vazio")
 const paginationDiv = document.getElementById("paginacao")
+
 const newOrgButton = document.getElementById("btn-nova-org")
-const dlgNewORg = document.getElementById("dialog-criar")
+const deleteOrgButton = document.getElementById("btn-confirmar-excluir")
+
+//dialogs
+const dlgCreateOrg = document.getElementById("dialog-criar")
+const dlgEditOrg = document.getElementById("dialog-editar")
+const dlgDeleteOrg = document.getElementById("dialog-excluir")
+
+//all buttons to close modals
+const buttonsClose = document.querySelectorAll('[data-fechar')
+
 const warn = document.getElementById("aviso")
 const errorModalCreate = document.getElementById("erro-criar")
+const errorModalEdit = document.getElementById("erro-editar")
+
+//forms
 const formCreate = document.getElementById("form-criar")
+const formEdit = document.getElementById("form-editar")
+
 const nextButton = document.getElementById("btn-proxima")
 const previusButton = document.getElementById("btn-anterior")
 
@@ -24,6 +39,8 @@ const state = {
     totalOrganizations: 0,
     totalOrganizationsPage: 0,
     currentController: null,
+    currentEditingOrg: null,
+    currentToDelete: null,
 }
 
 async function getOrganizations() {
@@ -71,13 +88,14 @@ async function getOrganizations() {
         if (state.totalOrganizations > 10 && state.totalOrganizationsPage >= 10) {
             nextButton.disabled = false
         } else {
+            state.filtering.currentPage = 1
             nextButton.disabled = true
         }
 
         orgCount.textContent = `${state.totalOrganizations} ${state.totalOrganizations == 1 ? "organização" : "organizações"}`
 
         orgs.forEach(organization => {
-            state.organizations.set(organization.id, organization)
+            state.organizations.set(String(organization.id), organization)
         })
 
         mountOrganizationsView()
@@ -91,6 +109,8 @@ function mountOrganizationsView() {
 
     orgs.forEach(org => {
          const row = organizationsTemplate.content.cloneNode(true)
+
+         row.querySelector("tr").dataset.id = org.id
 
          const idField = row.querySelector(".col-id")
          idField.querySelector("span").textContent = org.id
@@ -116,15 +136,13 @@ function mountOrganizationsView() {
 
 
 newOrgButton.addEventListener("click", () => {
-    dlgNewORg.showModal()
+    dlgCreateOrg.showModal()
 })
 
-dlgNewORg.addEventListener("submit", async (event) => {
+dlgCreateOrg.addEventListener("submit", async (event) => {
     event.preventDefault()
 
     const data = Object.fromEntries(new FormData(formCreate))
-
-    console.log(data)
 
     let response
 
@@ -135,7 +153,7 @@ dlgNewORg.addEventListener("submit", async (event) => {
     }
 
     if (response.ok) {
-        dlgNewORg.close()
+        dlgCreateOrg.close()
         getOrganizations()
     }
 
@@ -148,18 +166,7 @@ dlgNewORg.addEventListener("submit", async (event) => {
     }
 })
 
-dlgNewORg.addEventListener("click", (event) => {
-    const button = event.target.type
-
-    if (button != "button") {
-        return
-    }
-
-    dlgNewORg.close()
-    formCreate.reset()
-})
-
-dlgNewORg.addEventListener("close", () => {
+dlgCreateOrg.addEventListener("close", () => {
     formCreate.reset()
     hiddeWarnOrError(errorModalCreate)
 })
@@ -177,7 +184,7 @@ nextButton.addEventListener("click", (event) => {
     
 })
 
-previusButton.addEventListener("click", () => {
+previusButton.addEventListener("click", (event) => {
     event.preventDefault()
 
     state.filtering.currentPage -= 1
@@ -189,5 +196,106 @@ previusButton.addEventListener("click", () => {
         return
     } 
 })
+
+organizationsTable.addEventListener("click", (event) => {
+    const button = event.target.closest("button")
+
+    if (button === null) {
+        return
+    }
+
+    const tr = button.closest("tr")
+    const orgId = tr.dataset.id
+  
+    if (button.id === "edit") {
+        state.currentEditingOrg = orgId
+
+        const org = state.organizations.get(orgId)
+
+        dlgEditOrg.querySelector("#editar-nome").value = org.name
+        dlgEditOrg.querySelector("#editar-store-info").value = org.store_password ? "Senha armazenada" : "Sem senha armazenada"
+
+        dlgEditOrg.showModal()
+    } else if (button.id === "delete"){
+        state.currentToDelete = orgId
+        
+        dlgDeleteOrg.showModal()
+    }
+})
+
+dlgEditOrg.addEventListener("close", () => {
+    const form = dlgEditOrg.querySelector("form")
+
+    form.reset()
+    state.currentEditingOrg = null
+})
+
+dlgEditOrg.addEventListener("submit", async (event) => {
+    event.preventDefault()
+
+    const data = Object.fromEntries(new FormData(formEdit))
+
+    let response
+
+    try {
+        response = await api(`/organizations/${state.currentEditingOrg}`, "PATCH", data)
+    } catch(error) {
+        showError(errorModalEdit, error)
+    }
+
+    if (response.ok) {
+        dlgEditOrg.close()
+        state.currentEditingOrg = null
+        getOrganizations()
+    }
+
+    if (response.status == 422) {
+        showErrorValidationForm(errorModalEdit, response)
+    }
+
+    if (response.status == 409) {
+        showErrorValidationForm(errorModalEdit, response)
+    }
+    if (response.status == 404) {
+        showErrorValidationForm(errorModalEdit, response)
+    }
+})
+
+buttonsClose.forEach(button => {
+    button.addEventListener("click", () => {
+
+        const dlg = button.closest("dialog")
+
+        dlg.close()
+    })
+})
+
+deleteOrgButton.addEventListener("click", async  () => {
+    let response 
+
+    try {
+        response = await api(`/organizations/${state.currentToDelete}`, "DELETE")
+    } catch (error) {
+        showError(warn, error)
+    }
+    finally {
+        dlgDeleteOrg.close()
+    }
+
+    if (response.ok) {
+        showWarn(warn, "Organização deletada com sucesso!")
+        state.currentToDelete = null
+        getOrganizations()
+    }
+
+    if (response.status == 409) {
+        showError(warn, response)
+    }
+
+    if (response.status == 404) {
+        showError(warn, response)
+    }
+})
+
 
 await getOrganizations()
