@@ -982,6 +982,7 @@ dependencies = [
     { name = "cryptography" },
     { name = "fastapi", extra = ["standard"] },
     { name = "pwdlib", extra = ["argon2"] },
+    { name = "pydantic-settings" },
     { name = "pyjwt" },
     { name = "sqlmodel" },
 ]
@@ -991,6 +992,7 @@ requires-dist = [
     { name = "cryptography", specifier = ">=51.0.0" },
     { name = "fastapi", extras = ["standard"], specifier = ">=0.162.5" },
     { name = "pwdlib", extras = ["argon2"], specifier = ">=0.4.2" },
+    { name = "pydantic-settings", specifier = ">=2.16.2" },
     { name = "pyjwt", specifier = ">=2.15.1" },
     { name = "sqlmodel", specifier = ">=0.0.49" },
 ]

@@ -8,6 +8,7 @@ dependencies = [
     "cryptography>=51.0.0",
     "fastapi[standard]>=0.162.5",
     "pwdlib[argon2]>=0.4.2",
+    "pydantic-settings>=2.16.2",
     "pyjwt>=2.15.1",
     "sqlmodel>=0.0.49",
 ]
