@@ -1,6 +1,6 @@
 from fastapi import APIRouter, HTTPException, Query
 from typing import Annotated
-from sqlmodel import select, col, func, exists
+from sqlmodel import String, cast, select, col, func, exists
 
 from ..models.organization import Organization, OrganizationPublic, OrganizationCreate, OrganizationsPage, OrganizationUpdate
 from ..models.client import Client
@@ -11,13 +11,27 @@ router = APIRouter(prefix="/organizations", tags=["organizations"])
 @router.get("/", response_model=OrganizationsPage)
 def list_organizations(
     session: SessionDep,
-    offset: int = 0,
+    search: str | None = Query(None, min_length=2, description="Busca por nome ou ID"),
+    offset: Annotated[int, Query(ge=0)] = 0,
     limit: Annotated[int, Query(ge=1, le=10)] = 10
     ):
-    
+
     statement = select(Organization).order_by(col(Organization.name).asc(), col(Organization.id).asc())
     count_statement = select(func.count(col(Organization.id)))
 
+    if search:
+        clean_search = search.strip()
+
+        if clean_search.isdigit():
+            filter = cast(col(Organization.id), String).startswith(clean_search)
+        else:
+            term = f"%{clean_search}%"
+
+            filter = col(Organization.name).ilike(term)
+
+        statement = statement.where(filter)
+        count_statement = count_statement.where(filter)
+    
     organizations = session.exec(statement.offset(offset).limit(limit)).all()
     total = session.exec(count_statement).one()
 
