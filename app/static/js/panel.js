@@ -1,5 +1,5 @@
 import { api } from './api.js'
-import { formatDate, formatApiError } from './utils.js'
+import { formatDate, formatApiError, updatePageUrl } from './utils.js'
 import { showError, showStatus, showWarn, hiddeStatus, showErrorValidationForm } from './ui.js'
 
 const table = document.getElementById('linhas')
@@ -21,8 +21,15 @@ const statusDiv = document.getElementById('estado')
 const warn = document.getElementById('aviso')
 const organizationsOption = document.getElementById('organizations-option')
 
+//pagination elements
+const nextButton = document.getElementById("btn-proxima")
+const previusButton = document.getElementById("btn-anterior")
+
 const urlParams = new URLSearchParams(window.location.search)
 const initalPage = Math.max(1, parseInt(urlParams.get("page")) || 1)
+const initalSearch = urlParams.get("search") || ""
+
+searchBar.value = initalSearch
 
 const state = {
     clients: new Map,
@@ -56,10 +63,10 @@ async function getClients(term = ""){
         params.append("search", cleanTerm) 
     }
 
-    const offset = (state.currentPage - 1) * state.LIMIT
+    const offset = (state.filtering.currentPage - 1) * state.filtering.LIMIT
 
     params.append("offset", offset)
-    params.append("limit", state.LIMIT)
+    params.append("limit", state.filtering.LIMIT)
 
     const queryString = params.toString()
     const url = queryString ? `/clients/?${queryString}` : "/clients/"
@@ -69,6 +76,7 @@ async function getClients(term = ""){
     try {
         response = await api(url, "GET", null, null, signal)
     } catch(error) {
+        if (error.name == "AbortError") return 
         showStatus(statusDiv, "Nenhum cliente encontrado")
         showError(erroForm, error)
         return
@@ -88,17 +96,58 @@ async function getClients(term = ""){
 
     if (state.totalClients == 0) {
         showStatus(statusDiv, "Nenhum cliente encontrado")
+        clientsCount.textContent = "0 clientes"
         pagination.hidden = true
         return
     }
 
     hiddeStatus(statusDiv)
 
+    const { currentPage, LIMIT } = state.filtering
+    const totalPages = Math.ceil(state.totalClients / LIMIT)
+    if (currentPage > totalPages){
+        state.filtering.currentPage = totalPages
+        updatePageUrl({ page: totalPages, search: cleanTerm}, true)
+        return getClients(cleanTerm)
+    }
+
     clients.forEach(client => {
         state.clients.set(client.id,  client)
     })
 
     mountClientsView()
+}
+
+function mountClientsView() {
+    const clients = state.clients
+
+    clients.forEach(client => {
+        const clone = modelo.content.cloneNode(true)
+
+        clone.querySelector('tr').dataset.id = client.id
+
+        clone.querySelector('.chip-id').textContent = client.id
+        clone.querySelector('.col-nome').textContent = client.name
+        clone.querySelector('.col-device').textContent = client.device || "-"
+        clone.querySelector('.col-organization').textContent = client.organization_name
+        clone.querySelector('.col-criado').textContent = formatDate(client.created_at)
+        clone.querySelector('.col-acesso').textContent = client.last_session? formatDate(client.last_session) : "-"
+        table.appendChild(clone)
+    });
+
+    const { currentPage, LIMIT } = state.filtering
+    const total = state.totalClients
+    const totalPages = Math.ceil(total / LIMIT)
+
+    const start = (currentPage - 1) * LIMIT + 1
+    const end = Math.min(currentPage * LIMIT, total)
+
+    paginationInfo.textContent = `Mostrando ${start} a ${end} de ${total}`
+
+    previusButton.disabled = currentPage <= 1
+    nextButton.disabled =   currentPage >= totalPages
+
+    pagination.hidden = false
 }
 
 async function getOrganizations() {
@@ -108,6 +157,7 @@ async function getOrganizations() {
         response = await api("/organizations/list_all", "GET")
     }catch(error) {
         showError(warn, formatApiError(error))
+        return
     }
 
     if (response.ok) {
@@ -135,29 +185,9 @@ function mountOrganizationsDropDown() {
 function syncPasswordForm(orgId, input) {
     let org = state.organizations.get(parseInt(orgId))
 
-    input.hidden = org.store_password ? false : true
+    input.hidden = org?.store_password ? false : true
 }
 
-function mountClientsView() {
-    const clients = state.clients
-
-    clients.forEach(client => {
-        const clone = modelo.content.cloneNode(true)
-
-        clone.querySelector('tr').dataset.id = client.id
-
-        clone.querySelector('.chip-id').textContent = client.id
-        clone.querySelector('.col-nome').textContent = client.name
-        clone.querySelector('.col-device').textContent = client.device || "-"
-        clone.querySelector('.col-organization').textContent = client.organization_name
-        clone.querySelector('.col-criado').textContent = formatDate(client.created_at)
-        clone.querySelector('.col-acesso').textContent = client.last_session? formatDate(client.last_session) : "-"
-        table.appendChild(clone)
-    });
-
-    paginationInfo.textContent = `Mostrando ${state.totalClients} de ${state.totalClients}`
-    pagination.hidden = false
-}
 
 table.addEventListener("click", async event => {
     const button = event.target.closest("button")
@@ -304,26 +334,25 @@ form.addEventListener("submit", async (event) => {
 
             response = await api(`/clients/${id}`, "PATCH", newData)
         }
-    
-        if (response.status === 422) {
-            showErrorValidationForm(erroForm, response)
-        }
-
-        if (response.status === 409) {
-            showErrorValidationForm(erroForm, response, inputId)
-        }
-
-        if (response.ok) {
-            dlgClient.close()
-            getClients(searchBar.value)
-        }   
     } catch (error) {
         showError(erroForm, error)
+        return
     } finally {
         buttonSave.disabled = false
     }
 
-    dlgClient.close()   
+    if (response.ok) {
+        dlgClient.close()
+        getClients(searchBar.value)
+    }  
+    
+    if (response.status === 422) {
+        showErrorValidationForm(erroForm, response)
+    }
+
+    if (response.status === 409) {
+        showErrorValidationForm(erroForm, response, inputId)
+    }
 })
 
 function getModifiedFields(data, clientId) {
@@ -376,7 +405,8 @@ searchBar.addEventListener("input", (() => {
 
         if (input === "" || cleanInput.length >= 2) {
             timer = setTimeout(() => {
-                state.currentPage = 1
+                state.filtering.currentPage = 1
+                updatePageUrl({ page: 1, search: cleanInput})
                 getClients(cleanInput)
             }, 500) 
         }
@@ -387,9 +417,38 @@ organizationsOption.addEventListener("change", (e) => {
     syncPasswordForm(e.target.value ,dlgClient.querySelector("#senha"))
 })
 
+nextButton.addEventListener("click", (event) => {
+    event.preventDefault()
+
+    state.filtering.currentPage += 1
+    updatePageUrl({page: state.filtering.currentPage, search: searchBar.value})
+    getClients(searchBar.value)
+
+})
+
+previusButton.addEventListener("click", (event) => {
+    event.preventDefault()
+
+    if (state.filtering.currentPage > 1) {
+        state.filtering.currentPage -= 1
+        updatePageUrl({ page: state.filtering.currentPage, search: searchBar.value})
+        getClients(searchBar.value)
+    }
+})
+
+window.addEventListener("popstate", () => {
+    const params = new URLSearchParams(window.location.search)
+    const page = Math.max(1, parseInt(params.get("page") || 1))
+    const search = params.get("search") || ""
+
+    state.filtering.currentPage = page
+    searchBar.value = search
+    getClients(search)
+})
+
 
 await Promise.all([
-    getClients(),
+    getClients(initalSearch),
     getOrganizations()
 ])
 
