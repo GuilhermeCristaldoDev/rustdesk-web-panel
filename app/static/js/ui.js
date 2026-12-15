@@ -24,18 +24,18 @@ export function showWarn(element, message) {
 
 
 export async function showError(element, error) {
-    let normalError = error
-    let apiError = null
+    let message = "Ocorreu um erro inesperado"
 
-    if (typeof error !== "string") {
+    if (typeof error == "string") {
+        message = error
+    } else if (error instanceof Response) {
         const data = await error.json()
-        const detail = data.detail
+        message = formatApiError(data.detail)
+    } else if (error instanceof Error) {
+        message = error.message
+    }
 
-        apiError = formatApiError(detail)
-    } 
-
-
-    element.textContent = apiError ? apiError : normalError
+    element.textContent = message
     element.hidden = false
     element.classList.add("visivel", "erro")
 
@@ -51,8 +51,14 @@ export function hiddeWarnOrError(element) {
 }
 
 export async function showErrorValidationForm(erroFormElement, res, inputToFocus) {
-    const data = await res.json()
-    const detail = data.detail
+    let detail = "Ocorreu um erro inesperado"
+
+    if (res instanceof Response) {
+        const data = await res.json()
+        detail = data.detail
+    } else if (res instanceof Error) {
+        detail = res.message
+    }
 
     erroFormElement.textContent = formatApiError(detail)
     erroFormElement.hidden = false

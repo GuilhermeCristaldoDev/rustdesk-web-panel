@@ -7,11 +7,12 @@ export async function api(route, method, body, headers, signal = null) {
         try {
         response = await fetch(route, {
             method: method, 
-            headers: {...(body && baseHeader), ...headers},
-            ...(body && {body: JSON.stringify(body)}),
+            headers: {...(body != null && baseHeader), ...headers},
+            ...(body != null && {body: JSON.stringify(body)}),
             signal: signal
         })
         } catch(error) {
+            if (error.name === "AbortError") throw error
             throw new Error("Erro ao conectar com o servidor", { cause: error })
         }
     

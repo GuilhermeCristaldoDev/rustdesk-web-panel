@@ -17,7 +17,7 @@ const dlgEditOrg = document.getElementById("dialog-editar")
 const dlgDeleteOrg = document.getElementById("dialog-excluir")
 
 //all buttons to close modals
-const buttonsClose = document.querySelectorAll('data-fechar')
+const buttonsClose = document.querySelectorAll('[data-fechar]')
 
 const warn = document.getElementById("aviso")
 const errorModalCreate = document.getElementById("erro-criar")
@@ -74,6 +74,7 @@ async function getOrganizations() {
     }catch(error) {
         if (error.name === "AbortError") return
         showError(warn, formatApiError(error))
+        return
     }
 
     if (response.ok) {
@@ -94,7 +95,7 @@ async function getOrganizations() {
        const totalPages = Math.ceil(state.totalOrganizations / state.filtering.limit)
        if (state.filtering.currentPage > totalPages) {
             state.filtering.currentPage = totalPages
-            updatePageUrl(state.filtering.currentPage)
+            updatePageUrl({ page:state.filtering.currentPage }, true)
             return getOrganizations()
        }
 
@@ -126,7 +127,7 @@ function mountOrganizationsView() {
          storePassword.classList.add(`${org.store_password ? "selo-sim" : "selo-nao"}`)
 
          const p = document.createElement("p")
-         p.textContent = org.store_password ? "Senha armazenada" : "Sem senha"
+         p.textContent = org.store_password ? "Senha armazenada" : "Senha não armazenada"
          storePassword.appendChild(p)
 
          organizationsTable.appendChild(row)
@@ -165,6 +166,7 @@ dlgCreateOrg.addEventListener("submit", async (event) => {
         response = await api("/organizations", "POST", data)
     } catch(error) {
         showError(errorModalCreate, error)
+        return
     }
 
     if (response.ok) {
@@ -190,7 +192,7 @@ nextButton.addEventListener("click", (event) => {
     event.preventDefault()
 
     state.filtering.currentPage += 1
-    updatePageUrl(state.filtering.currentPage)
+    updatePageUrl({ page: state.filtering.currentPage})
     getOrganizations()   
 })
 
@@ -199,7 +201,7 @@ previusButton.addEventListener("click", (event) => {
 
     if (state.filtering.currentPage > 1) {
         state.filtering.currentPage -= 1
-        updatePageUrl(state.filtering.currentPage)
+        updatePageUrl( { page: state.filtering.currentPage })
         return getOrganizations()
     }
    
@@ -236,6 +238,7 @@ dlgEditOrg.addEventListener("close", () => {
 
     form.reset()
     state.currentEditingOrg = null
+    hiddeWarnOrError(errorModalEdit)
 })
 
 dlgEditOrg.addEventListener("submit", async (event) => {
@@ -243,12 +246,15 @@ dlgEditOrg.addEventListener("submit", async (event) => {
 
     const data = Object.fromEntries(new FormData(formEdit))
 
+    data.store_password = formEdit.querySelector('"[name="store_password"]').checked
+
     let response
 
     try {
         response = await api(`/organizations/${state.currentEditingOrg}`, "PATCH", data)
     } catch(error) {
         showError(errorModalEdit, error)
+        return
     }
 
     if (response.ok) {
@@ -285,6 +291,7 @@ deleteOrgButton.addEventListener("click", async  () => {
         response = await api(`/organizations/${state.currentToDelete}`, "DELETE")
     } catch (error) {
         showError(warn, error)
+        return 
     }
     finally {
         dlgDeleteOrg.close()
