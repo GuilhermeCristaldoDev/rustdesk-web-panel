@@ -1,4 +1,4 @@
-from typing import Annotated, Optional
+from typing import Annotated
 from fastapi import APIRouter, HTTPException, Query
 from sqlmodel import col, or_, select, func
 
@@ -12,15 +12,15 @@ router = APIRouter(prefix="/clients", tags=["clients"])
 @router.get("/", response_model=ClientPage)
 def read_clients(
     session: SessionDep,
-    search: Optional[str] = Query(None, min_length=2, description="Busca por apelido, ID ou dispositivo"),
-    offset: int = 0,
-    limit: Annotated[int, Query(le=10)] = 10
+    search: str | None = Query(None, min_length=2, description="Busca por apelido, ID ou dispositivo"),
+    offset: Annotated[int, Query(ge=0)] = 0,
+    limit: Annotated[int, Query(ge=0, le=10)] = 10
     ):
 
     statement = (
         select(Client, Organization.name).join(Organization, col(Client.organization_id) == col(Organization.id)).order_by(col(Client.name).asc(), col(Client.id).desc()))
     
-    statement_to_count = select(Client.id)
+    statement_to_count = select(func.count(col(Client.id)))
 
     if search:
         clean_search = search.strip()
@@ -39,8 +39,7 @@ def read_clients(
         statement_to_count = statement_to_count.where(filter)
             
         
-    count_statement = select(func.count()).select_from(statement_to_count.subquery())
-    total = session.exec(count_statement).one()
+    total = session.exec(statement_to_count).one()
 
     results = session.exec(statement.offset(offset).limit(limit)).all()
 
