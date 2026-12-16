@@ -90,7 +90,6 @@ async function getOrganizations(term = searchBar.value) {
         const data  = await response.json()
 
         const orgs = data.items
-        console.log(orgs)
         state.totalOrganizations = data.total
 
         if (state.totalOrganizations == 0) {
