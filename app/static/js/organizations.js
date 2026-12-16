@@ -32,8 +32,11 @@ const paginationDiv = document.getElementById("paginacao")
 const nextButton = document.getElementById("btn-proxima")
 const previusButton = document.getElementById("btn-anterior")
 
+const searchBar = document.getElementById("busca-org")
+
 const urlParams = new URLSearchParams(window.location.search)
 const initalPage = Math.max(1, parseInt(urlParams.get("page")) || 1)
+searchBar.value = urlParams.get("search") || ""
 
 const state = {
     organizations: new Map(),
@@ -47,7 +50,7 @@ const state = {
     currentToDelete: null,
 }
 
-async function getOrganizations() {
+async function getOrganizations(term = searchBar.value) {
     if (state.currentController) {
         state.currentController.abort()
     }
@@ -60,6 +63,12 @@ async function getOrganizations() {
     const { signal } = state.currentController
 
     const params = new URLSearchParams()
+
+    const cleanTerm = term.trim()
+
+    if (cleanTerm) {
+        params.append("search" ,cleanTerm)
+    }
 
     const offset = (state.filtering.currentPage - 1) * state.filtering.limit
 
@@ -81,6 +90,7 @@ async function getOrganizations() {
         const data  = await response.json()
 
         const orgs = data.items
+        console.log(orgs)
         state.totalOrganizations = data.total
 
         if (state.totalOrganizations == 0) {
@@ -193,7 +203,7 @@ nextButton.addEventListener("click", (event) => {
 
     state.filtering.currentPage += 1
     updatePageUrl({ page: state.filtering.currentPage})
-    getOrganizations()   
+    return getOrganizations()   
 })
 
 previusButton.addEventListener("click", (event) => {
@@ -245,8 +255,6 @@ dlgEditOrg.addEventListener("submit", async (event) => {
     event.preventDefault()
 
     const data = Object.fromEntries(new FormData(formEdit))
-
-    data.store_password = formEdit.querySelector('"[name="store_password"]').checked
 
     let response
 
@@ -317,6 +325,26 @@ window.addEventListener("popstate", () => {
     state.filtering.currentPage = Math.max(1, parseInt(params.get("page")) || 1)
     getOrganizations()
 })
+
+searchBar.addEventListener("input", (() => {
+    let timer
+
+    return (event) => {
+        clearTimeout(timer)
+
+        const input = event.target.value
+        const cleanInput = input.trim()
+
+        if (input === "" || cleanInput.length >= 2) {
+            timer = setTimeout(() => {
+                state.filtering.currentPage = 1
+                updatePageUrl({ page: 1, search: cleanInput})
+                getOrganizations(cleanInput)
+            }, 500)
+        }
+    }
+
+})())
 
 
 await getOrganizations()
