@@ -12,6 +12,7 @@ class Settings(BaseSettings):
     ENVIRONMENT: Literal["dev", "prod"] = "dev"
     ALGORITHM: str = "HS256"
     TOKEN_HOURS: int = 2
+    COOKIE_SECURE: bool | None
 
     @field_validator("PASSWORD_KEY")
     @classmethod
@@ -31,6 +32,12 @@ class Settings(BaseSettings):
     @property
     def COOKIE_NAME(self) -> str:
         return "access_token" if self.ENVIRONMENT == "prod" else "access_token_dev"
+
+    @property
+    def is_cookie_secure(self):
+        if self.COOKIE_SECURE is not None:
+            return self.COOKIE_SECURE
+        return self.ENVIRONMENT == "prod"
 
     model_config = SettingsConfigDict(
         env_file=BASE_DIR / ".env",

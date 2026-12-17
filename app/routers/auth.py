@@ -27,7 +27,7 @@ def login(data: LoginData, response: Response, session: SessionDep):
         settings.COOKIE_NAME, 
         create_token(user.username), 
         httponly=True, 
-        secure=True, 
+        secure=settings.is_cookie_secure, 
         samesite="strict", 
         max_age=settings.COOKIE_EXPIRE_TIME
     )
