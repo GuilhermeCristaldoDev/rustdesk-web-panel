@@ -1,21 +1,13 @@
 
 import jwt
-from .security import decode_token
+from sqlmodel import select
 from fastapi import Cookie, HTTPException
 
+from .database import SessionDep
+from .security import decode_token
+from .models.user import User
 
-def current_user(access_token: str | None = Cookie(default=None)) -> str:
-    if not access_token:
-        raise HTTPException(status_code=401, detail="Sessão inválida")
-
-    try:
-        username = decode_token(access_token)
-    except jwt.PyJWTError:
-        raise HTTPException(status_code=401, detail="Sessão inválida")
-    else:
-        return username
-
-def optional_user(access_token: str | None = Cookie(default=None)) -> str | None:
+def _get_valid_username( session: SessionDep, access_token: str | None = Cookie(default=None)) -> str | None:
     if not access_token:
         return None
 
@@ -23,5 +15,18 @@ def optional_user(access_token: str | None = Cookie(default=None)) -> str | None
         username = decode_token(access_token)
     except jwt.PyJWTError:
         return None
-    else:
-        return username
+
+    user_exists = session.exec(select(User.username).where(User.username == username)).first()
+
+    return user_exists
+
+
+def current_user(session: SessionDep, access_token: str | None = Cookie(default=None)) -> str:
+    username = _get_valid_username(session, access_token)
+
+    if not username:
+        raise HTTPException(status_code=401, detail="Sessão inválida ou usuário não encontrado")
+    return username
+
+def optional_user(session: SessionDep, access_token: str | None = Cookie(default=None)) -> str | None:
+    return _get_valid_username(session, access_token)
