@@ -46,7 +46,7 @@ async function getClients(term = searchBar.value){
     if (state.currentController) {
         state.currentController.abort()
     }
-
+    
     state.clients.clear()
     state.totalClients = 0
 

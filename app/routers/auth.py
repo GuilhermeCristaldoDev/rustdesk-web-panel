@@ -5,7 +5,7 @@ from sqlmodel import select, Field
 from ..models.user import User
 from ..database import SessionDep 
 from ..security import verify_password, create_token, DUMMY_HASH
-from ..config import COOKIE_EXPIRE_TIME
+from ..config import settings
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -29,7 +29,7 @@ def login(data: LoginData, response: Response, session: SessionDep):
         httponly=True, 
         secure=True, 
         samesite="strict", 
-        max_age=int(COOKIE_EXPIRE_TIME)
+        max_age=settings.COOKIE_EXPIRE_TIME
     )
     return {"ok": True}
 

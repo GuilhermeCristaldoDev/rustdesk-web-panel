@@ -1,12 +1,27 @@
-import os 
-from dotenv import load_dotenv
+from typing import Literal
 from pathlib import Path
+from pydantic import computed_field
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-load_dotenv(BASE_DIR / ".env")
 
-JWT_SECRET = os.getenv("JWT_SECRET")
-PASSWORD_KEY = os.getenv("PASSWORD_KEY")
-ALGORITHM = "HS256"
-TOKEN_HOURS = 1
-COOKIE_EXPIRE_TIME = TOKEN_HOURS * 60 * 60
+class Settings(BaseSettings):
+    JWT_SECRET: str
+    PASSWORD_KEY: str
+    ENVIRONMENT: Literal["dev", "prod"] = "dev"
+    ALGORITHM: str = "HS256"
+    TOKEN_HOURS: int = 2
+
+    @computed_field
+    @property
+    def COOKIE_EXPIRE_TIME(self) -> int:
+        return self.TOKEN_HOURS * 3600 
+
+    model_config = SettingsConfigDict(
+        env_file=BASE_DIR / ".env",
+        env_file_encoding="utf-8",
+        extra="ignore"
+    )
+
+settings = Settings()
+
