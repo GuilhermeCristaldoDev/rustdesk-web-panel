@@ -8,7 +8,7 @@ from .config import settings
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 DATA_DIR.mkdir(exist_ok=True)
 
-db_filename = f"databaase_{settings.ENVIRONMENT}.db"
+db_filename = f"database_{settings.ENVIRONMENT}.db"
 
 connect_args = {"check_same_thread": False}
 engine = create_engine(f"sqlite:///{DATA_DIR / db_filename}", connect_args=connect_args)
