@@ -24,7 +24,7 @@ def login(data: LoginData, response: Response, session: SessionDep):
         raise HTTPException(401, "Usuário ou senha inválidos")
 
     response.set_cookie(
-        "access_token", 
+        settings.COOKIE_NAME, 
         create_token(user.username), 
         httponly=True, 
         secure=True, 
@@ -35,7 +35,7 @@ def login(data: LoginData, response: Response, session: SessionDep):
 
 @router.post("/logout")
 def logout(response: Response):
-    response.delete_cookie(key="access_token", httponly=True, secure=True, samesite="strict")
+    response.delete_cookie(key=settings.COOKIE_NAME, httponly=True, secure=True, samesite="strict")
     return {"message": "Usuario deslogado com sucesso!"}
 
     
