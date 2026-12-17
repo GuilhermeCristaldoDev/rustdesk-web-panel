@@ -2,6 +2,7 @@ import jwt
 from pwdlib import PasswordHash
 from datetime import datetime, timezone, timedelta
 from cryptography.fernet import Fernet
+
 from .config import settings
 
 _ph = PasswordHash.recommended()

@@ -13,7 +13,7 @@ class Settings(BaseSettings):
     ALGORITHM: str = "HS256"
     TOKEN_HOURS: int = 2
 
-    @field_validator("PASSOWRD_KEY")
+    @field_validator("PASSWORD_KEY")
     @classmethod
     def validate_fernet_key(cls, v: str) -> str:
         try:
@@ -30,7 +30,7 @@ class Settings(BaseSettings):
     @computed_field
     @property
     def COOKIE_NAME(self) -> str:
-        return "acess_token" if self.ENVIRONMENT == "prod" else "acess_token_dev"
+        return "access_token" if self.ENVIRONMENT == "prod" else "access_token_dev"
 
     model_config = SettingsConfigDict(
         env_file=BASE_DIR / ".env",
