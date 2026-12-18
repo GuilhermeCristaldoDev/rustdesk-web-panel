@@ -7,16 +7,25 @@ from fastapi.responses import FileResponse, RedirectResponse
 from .database import create_db_and_tables
 from .routers import organizations, auth, clients
 from .dependencies import current_user, optional_user
+from .config import settings
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 PAGES_DIR = Path(__file__).resolve().parent / "pages"
+
+is_prod = settings.ENVIRONMENT == "prod"
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     create_db_and_tables()
     yield
 
-app = FastAPI(lifespan=lifespan)
+app = FastAPI(
+    lifespan=lifespan,
+    docs_url=None if is_prod else "/docs",
+    redoc_url=None if is_prod else "/redoc",
+    openapi_url=None if is_prod else "/openapi.json"
+)
+
 app.include_router(auth.router)
 app.include_router(clients.router, dependencies=[Depends(current_user)])
 app.include_router(organizations.router, dependencies=[Depends(current_user)])    
