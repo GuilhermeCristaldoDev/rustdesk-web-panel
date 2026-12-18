@@ -1,9 +1,10 @@
 import { api } from './api.js'
-import { formatDate, formatApiError, updatePageUrl } from './utils.js'
+import { formatDate, formatApiError, updatePageUrl, logout } from './utils.js'
 import { showError, showStatus, showWarn, hiddeStatus, showErrorValidationForm } from './ui.js'
 
 const table = document.getElementById('linhas')
 const modelo = document.getElementById('modelo-linha')
+
 const dlgClient = document.getElementById('dlg-cliente')
 const form = document.getElementById('form-cliente')
 const newClientButton = document.getElementById('novo')
@@ -14,11 +15,16 @@ const buttonSave = document.getElementById('salvar')
 const clientsCount = document.getElementById('contagem')
 const dlgExclude = document.getElementById('dlg-excluir')
 const buttonLogout = document.getElementById('btn-sair')
+
 const searchBar = document.getElementById('busca')
+
+//pagination elements
 const pagination = document.getElementById('paginacao')
 const paginationInfo = document.getElementById('pag-info')
+
 const statusDiv = document.getElementById('estado')
 const warn = document.getElementById('aviso')
+
 const organizationsOption = document.getElementById('organizations-option')
 
 //pagination elements
@@ -230,6 +236,7 @@ table.addEventListener("click", async event => {
             
         }catch(error) {
             showError(warn, error)
+            return
         }
 
     } else if (typeButton == "edit"){
@@ -381,17 +388,8 @@ function getModifiedFields(data, clientId) {
 }
 
 
-buttonLogout.addEventListener("click", async () => {
-    try{ 
-        const response = await api("/auth/logout", "POST")
-
-        if (response.ok) {
-            window.location.href = "/"
-        }
-    }catch(error){ 
-        showError(warn, error)
-    }
-
+buttonLogout.addEventListener("click", () => {
+    logout(warn)
 })
 
 searchBar.addEventListener("input", (() => {
@@ -445,6 +443,13 @@ window.addEventListener("popstate", () => {
     searchBar.value = search
     getClients(search)
 })
+
+window.addEventListener("pageshow", (event) => {
+  if (event.persisted) {
+    window.location.replace("/login");
+  }
+});
+
 
 
 await Promise.all([

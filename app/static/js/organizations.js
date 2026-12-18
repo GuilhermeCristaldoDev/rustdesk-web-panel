@@ -1,6 +1,6 @@
 import { api } from "./api.js"
 import { hiddeWarnOrError, showError, showErrorValidationForm, showWarn } from "./ui.js"
-import { formatApiError, updatePageUrl } from "./utils.js"
+import { formatApiError, logout, updatePageUrl } from "./utils.js"
 
 //organizations table elements
 const orgCount = document.getElementById("contagem")
@@ -10,6 +10,8 @@ const noOrgs = document.getElementById("estado-vazio")
 
 const newOrgButton = document.getElementById("btn-nova-org")
 const deleteOrgButton = document.getElementById("btn-confirmar-excluir")
+
+const buttonLogout = document.getElementById("btn-sair")
 
 //dialogs
 const dlgCreateOrg = document.getElementById("dialog-criar")
@@ -344,6 +346,17 @@ searchBar.addEventListener("input", (() => {
     }
 
 })())
+
+buttonLogout.addEventListener("click", () => {
+    logout(warn)
+})
+
+window.addEventListener("pageshow", (event) => {
+  if (event.persisted) {
+    window.location.replace("/");
+  }
+});
+
 
 
 await getOrganizations()
