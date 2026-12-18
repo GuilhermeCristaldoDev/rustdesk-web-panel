@@ -12,7 +12,7 @@ class Settings(BaseSettings):
     ENVIRONMENT: Literal["dev", "prod"] = "dev"
     ALGORITHM: str = "HS256"
     TOKEN_HOURS: int = 2
-    COOKIE_SECURE: bool | None
+    COOKIE_SECURE: bool | None = None
 
     @field_validator("PASSWORD_KEY")
     @classmethod
