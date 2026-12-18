@@ -18,7 +18,7 @@ seed.py
 
 # Configurações sensíveis e Variáveis de Ambiente
 .env
-.env.local
+.env.*
 
 # Docker (Caso salve volumes de dados localmente na pasta do projeto)
 rustdesk-data/
