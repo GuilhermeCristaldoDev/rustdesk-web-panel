@@ -1,3 +1,6 @@
+import { showError } from "./ui.js"
+import { api } from "./api.js"
+
 export function formatDate(date) {
     return new Date(date).toLocaleDateString("pt-BR", { timeZone: "UTC" })
 }
@@ -44,5 +47,20 @@ export function updatePageUrl({ page = 1, search = ""}, replace = false) {
         window.history.replaceState({ page, search: cleanParam}, "", url)
     } else {
         window.history.pushState({ page, search: cleanParam }, "", url)
+    }
+}
+
+export async function logout(errorElement) {
+    let response
+
+    try {
+        response = await api("/auth/logout", "POST")
+    } catch (error) {
+        showError(errorElement, error)
+        return
+    }
+
+    if (response.ok) {
+        window.location.replace("/")
     }
 }
