@@ -1,3 +1,4 @@
+from datetime import datetime, timezone
 from typing import Annotated
 from fastapi import APIRouter, HTTPException, Query
 from sqlmodel import col, or_, select, func
@@ -57,19 +58,6 @@ def read_client(client_id: str, session: SessionDep):
         raise HTTPException(status_code=404, detail="Cliente não encontrado")
     return client
 
-@router.get("/credentials/{client_id}", response_model=ClientCredentials)
-def read_credentials(client_id: str, session: SessionDep):
-    client = session.get(Client, client_id)
-    if not client: 
-        raise HTTPException(status_code=404, detail="Cliente não encontado")
-
-    if not client.encrypted_password:
-        raise HTTPException(status_code=404, detail="Senha não cadastrada")
-    
-    plain_password = decrypt_client_password(client.encrypted_password)
-
-    return ClientCredentials(password=plain_password)
-
 @router.post("/", response_model=ClientPublic)
 def create_client(client: ClientCreate, session: SessionDep):
     client_exists = session.get(Client, client.id)
@@ -91,6 +79,28 @@ def create_client(client: ClientCreate, session: SessionDep):
     session.commit()
     session.refresh(db_client)
     return db_client
+
+@router.post("/credentials/{client_id}", response_model=ClientCredentials)
+def read_credentials(client_id: str, session: SessionDep):
+    client = session.get(Client, client_id)
+    if not client: 
+        raise HTTPException(status_code=404, detail="Cliente não encontado")
+
+    if not client.encrypted_password:
+        plain_password = ""
+    else:
+        plain_password = decrypt_client_password(client.encrypted_password)
+
+    client_data = {
+        "last_session": datetime.now(timezone.utc)
+    }
+
+    client.sqlmodel_update(client_data)
+    session.add(client)
+    session.commit()
+    session.refresh(client)
+
+    return ClientCredentials(password=plain_password)
 
 @router.delete("/{client_id}")
 def delete_client(client_id: str, session: SessionDep):

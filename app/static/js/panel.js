@@ -48,11 +48,11 @@ const state = {
     currentController: null
 }
 
-async function getClients(term = ""){
+async function getClients(term = searchBar.value){
     if (state.currentController) {
         state.currentController.abort()
     }
-
+    
     state.clients.clear()
     state.totalClients = 0
 
@@ -209,36 +209,37 @@ table.addEventListener("click", async event => {
 
         dlgExclude.showModal()
     } else if (typeButton === "connect") {
+        let response
+
         try {
-            const response = await api(`/clients/credentials/${id}`, "GET")
-
-            if (response.status == 404) {
-                const data = await response.json()
-             
-                showWarn(warn, formatApiError(data.detail))
-            }
-
-            if (response.ok) {
-                const data = await response.json()
-
-                await navigator.clipboard.writeText(data.password)
-
-                setTimeout(async () => {
-                try {
-                    await navigator.clipboard.writeText("")
-                } catch(error) {
-                    showWarn(warn, formatApiError(error))
-                }
-                }, 15000);
-            }
-
-            window.location.href = `rustdesk://${id}`
-            
+            response = await api(`/clients/credentials/${id}`, "POST")
         }catch(error) {
             showError(warn, error)
             return
         }
 
+        if (response.ok) {
+            const data = await response.json()
+
+            window.location.href = `rustdesk://${id}`
+
+            await navigator.clipboard.writeText(data.password)
+            getClients()
+
+            setTimeout(async () => {
+                try {
+                    await navigator.clipboard.writeText("")
+                } catch(error) {
+                    showWarn(warn, formatApiError(error))
+                    return
+                }
+            }, 15000);
+        }
+
+        if (response.status == 404) {
+            showError(warn, response)
+        }    
+            
     } else if (typeButton == "edit"){
         mountEditForm(state.clients.get(id))
 
