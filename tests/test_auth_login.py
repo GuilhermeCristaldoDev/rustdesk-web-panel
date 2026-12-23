@@ -4,8 +4,7 @@ from app.models.user import User
 from app.config import settings
 
 from tests.conftest import create_test_user, TEST_USER_CREDENTIALS
-
-
+from app.messages import INVALID_CREDENTIALS, LOGOUT_SUCCESS
 
 def test_login_success(http_client, session):
     create_test_user(session)
@@ -28,7 +27,7 @@ def test_login_wrong_password(http_client, session):
     )
 
     assert response.status_code == 401
-    assert response.json() == {"detail": "Usuário ou senha inválidos"}
+    assert response.json() == {"detail": INVALID_CREDENTIALS}
     assert settings.COOKIE_NAME not in response.cookies
 
 def test_login_blank_password(http_client, session):
@@ -40,7 +39,7 @@ def test_login_blank_password(http_client, session):
     )
 
     assert response.status_code == 401
-    assert response.json() == {"detail": "Usuário ou senha inválidos"}
+    assert response.json() == {"detail": INVALID_CREDENTIALS}
     assert settings.COOKIE_NAME not in response.cookies
 
 def test_login_invalid_user(http_client):
@@ -50,7 +49,7 @@ def test_login_invalid_user(http_client):
     )
 
     assert response.status_code == 401
-    assert response.json() == {"detail": "Usuário ou senha inválidos"}
+    assert response.json() == {"detail": INVALID_CREDENTIALS}
     assert settings.COOKIE_NAME not in response.cookies
 
 def test_logout_user(logged_in_client):
@@ -60,7 +59,7 @@ def test_logout_user(logged_in_client):
     response = logged_in_client.post("/auth/logout")
 
     assert response.status_code == 200
-    assert response.json() == {"message": "Usuario deslogado com sucesso!"}
+    assert response.json() == {"message": LOGOUT_SUCCESS}
     assert settings.COOKIE_NAME not in logged_in_client.cookies
 
 def test_logot_without_session(http_client):
