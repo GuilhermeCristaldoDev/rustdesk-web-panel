@@ -8,6 +8,8 @@ from ..models.client import Client, ClientCreate, ClientUpdate, ClientPublic, Cl
 from ..models.organization import Organization
 from ..security import encrypt_client_password, decrypt_client_password
 
+from app.messages import NOT_FOUND_CLIENT, INEXISTENT_ORG, EXISTENT_REMOTE_ID
+
 router = APIRouter(prefix="/clients", tags=["clients"])
 
 @router.get("/", response_model=ClientPage)
@@ -55,19 +57,19 @@ def read_clients(
 def read_client(client_id: str, session: SessionDep):
     client = session.get(Client, client_id)
     if not client:
-        raise HTTPException(status_code=404, detail="Cliente não encontrado")
+        raise HTTPException(status_code=404, detail=NOT_FOUND_CLIENT)
     return client
 
 @router.post("/", response_model=ClientPublic)
 def create_client(client: ClientCreate, session: SessionDep):
     client_exists = session.get(Client, client.id)
     if client_exists:
-        raise HTTPException(status_code=409, detail="Este ID de conexão remota já está cadastrado")
+        raise HTTPException(status_code=409, detail=EXISTENT_REMOTE_ID)
 
     organization = session.get(Organization, client.organization_id)
 
     if not organization:
-        raise HTTPException(status_code=404, detail="Essa organização não existe")
+        raise HTTPException(status_code=404, detail=INEXISTENT_ORG)
 
     extra_data = {}
     if client.password and organization.store_password:
@@ -84,7 +86,7 @@ def create_client(client: ClientCreate, session: SessionDep):
 def read_credentials(client_id: str, session: SessionDep):
     client = session.get(Client, client_id)
     if not client: 
-        raise HTTPException(status_code=404, detail="Cliente não encontado")
+        raise HTTPException(status_code=404, detail=NOT_FOUND_CLIENT)
 
     if not client.encrypted_password:
         plain_password = ""
@@ -106,7 +108,7 @@ def read_credentials(client_id: str, session: SessionDep):
 def delete_client(client_id: str, session: SessionDep):
     client = session.get(Client, client_id)
     if not client:
-        raise HTTPException(status_code=404, detail="Cliente não foi encontrado")
+        raise HTTPException(status_code=404, detail=NOT_FOUND_CLIENT)
     session.delete(client)
     session.commit()
     return {"ok": True}
@@ -115,7 +117,7 @@ def delete_client(client_id: str, session: SessionDep):
 def update_client(client_id: str, client: ClientUpdate,session: SessionDep):
     client_db = session.get(Client, client_id)
     if not client_db:
-        raise HTTPException(status_code=404, detail="Cliente não encontrado")
+        raise HTTPException(status_code=404, detail=NOT_FOUND_CLIENT)
     
     client_data = client.model_dump(exclude_unset=True)
 
@@ -123,7 +125,7 @@ def update_client(client_id: str, client: ClientUpdate,session: SessionDep):
     organization = session.get(Organization, org_id)
 
     if not organization:
-        raise HTTPException(status_code=404, detail="Essa organização não existe")
+        raise HTTPException(status_code=404, detail=INEXISTENT_ORG)
 
     new_password = client_data.pop("password", None)
 
