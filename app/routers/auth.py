@@ -6,6 +6,7 @@ from ..models.user import User
 from ..database import SessionDep 
 from ..security import verify_password, create_token, DUMMY_HASH
 from ..config import settings
+from app.messages import INVALID_CREDENTIALS, LOGOUT_SUCCESS
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -21,7 +22,7 @@ def login(data: LoginData, response: Response, session: SessionDep):
     valid = verify_password(data.password, hashed)
 
     if not user or not valid:
-        raise HTTPException(401, "Usuário ou senha inválidos")
+        raise HTTPException(401, INVALID_CREDENTIALS)
 
     response.set_cookie(
         settings.COOKIE_NAME, 
@@ -35,8 +36,8 @@ def login(data: LoginData, response: Response, session: SessionDep):
 
 @router.post("/logout")
 def logout(response: Response):
-    response.delete_cookie(key=settings.COOKIE_NAME, httponly=True, secure=True, samesite="strict")
-    return {"message": "Usuario deslogado com sucesso!"}
+    response.delete_cookie(key=settings.COOKIE_NAME, httponly=True, secure=settings.is_cookie_secure, samesite="strict")
+    return {"message": LOGOUT_SUCCESS}
 
     
 
