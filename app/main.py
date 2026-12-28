@@ -41,12 +41,12 @@ def login_page(user: str | None = Depends(optional_user)):
 @app.get("/panel")
 def panel_page(user: str | None = Depends(optional_user)):
     if not user:
-        return RedirectResponse("/") 
+        return RedirectResponse("/", status_code=307) 
     return FileResponse(PAGES_DIR / "panel.html")
 
 @app.get("/organizations_page")
 def organization_page(user: str | None = Depends(optional_user)):
     if not user:
-        return RedirectResponse("/")
+        return RedirectResponse("/", status_code=307)
     return FileResponse(PAGES_DIR / "organizations.html")
 
