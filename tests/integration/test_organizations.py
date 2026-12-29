@@ -77,7 +77,98 @@ class TestCreateOrganization:
         assert response.json() == {"detail": "Esse nome de organização já existe"}
 
 
+class TestGetOrganizations:
+    @pytest.fixture
+    def seed_organizations(self, session):
+        orgs = [
+            Organization(name="Zebra Tech", store_password=True),
+            Organization(name="Alpha Corp", store_password=False),
+            Organization(name="Pantaneira Digital", store_password=False),
+        ]
 
+        session.add_all(orgs)
+        session.commit()
+        for org in orgs:
+            session.refresh(org)
+        return orgs
+
+    def test_get_empty_organizations(self, auth_http_client):
+        response = auth_http_client.get("/organizations")
+
+        assert response.status_code == 200
+        data = response.json()
+        assert data["total"] == 0
+        assert len(data["items"]) == 0
+
+    def test_list_organizations_and_order(self, auth_http_client, seed_organizations):
+        response = auth_http_client.get("/organizations/?offset=1&limit=1")
+
+        assert response.status_code == 200
+        data = response.json()
+        assert data["total"] == 3
+        assert len(data["items"]) == 1
+        assert data["items"][0]["name"] == "Pantaneira Digital"
+
+    @pytest.mark.parametrize("query", [
+        "search=",
+        "search=%20%20",
+        "offset=-1",
+        "limit=0",
+        "limit=11"
+    ])
+    def test_list_organizations_invalid_param(self, auth_http_client, query):
+
+        response = auth_http_client.get(f"/organizations/?{query}") 
+
+        assert response.status_code == 422
+
+    def test_read_organization_not_found(self, auth_http_client):
+
+        response = auth_http_client.get("/organizations/999")
+
+        assert response.status_code == 404
+        assert response.json()["detail"] == "Essa organização não existe"
+
+    def test_read_organization_exists(self, auth_http_client, seed_organizations):
+
+        org = seed_organizations[0]
+
+        response = auth_http_client.get(f"/organizations/{org.id}")
+
+        assert response.status_code == 200
+        assert response.json() == {"name": org.name, "store_password": org.store_password}
+
+
+    def test_search_organization_by_id(self, auth_http_client, seed_organizations):
+        target_org = seed_organizations[0]
+        response = auth_http_client.get("/organizations/?search=1")
+
+        assert response.status_code == 200
+        data = response.json()
+        assert data["total"] == 1
+        assert data["items"][0]["id"] == target_org.id
+
+    def test_search_organization_by_name(self, auth_http_client, seed_organizations):
+
+        response = auth_http_client.get("/organizations/?search=  pan    ")
+
+        assert response.status_code == 200
+        data = response.json()
+        assert data["total"] == 1
+        assert data["items"][0]["name"] == "Pantaneira Digital"
+
+    def test_list_all_organizations(self, auth_http_client, session):
+        orgs = [Organization(name=f"Org {i:02d}") for i in range (12, 0, -1)]
+
+        session.add_all(orgs)
+        session.commit()
+
+        response = auth_http_client.get("/organizations/list_all")
+
+        assert response.status_code == 200
+        data = response.json()
+        assert len(data) == 12
+        assert data[0]["name"] == "Org 01"
 
 
 
