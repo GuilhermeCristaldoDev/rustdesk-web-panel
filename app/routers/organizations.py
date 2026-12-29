@@ -1,5 +1,6 @@
 from fastapi import APIRouter, HTTPException, Query
 from typing import Annotated
+from pydantic import StringConstraints
 from sqlmodel import String, cast, select, col, func, exists
 
 from ..models.organization import Organization, OrganizationPublic, OrganizationCreate, OrganizationsPage, OrganizationUpdate
@@ -8,10 +9,16 @@ from ..database import SessionDep
 
 router = APIRouter(prefix="/organizations", tags=["organizations"])
 
+SearchQuery = Annotated[
+    str | None,
+    StringConstraints(strip_whitespace=True, min_length=1),
+    Query(description="Busca por nome ou ID")
+]
+
 @router.get("/", response_model=OrganizationsPage)
 def list_organizations(
     session: SessionDep,
-    search: str | None = Query(None, min_length=2, description="Busca por nome ou ID"),
+    search: SearchQuery = None,
     offset: Annotated[int, Query(ge=0)] = 0,
     limit: Annotated[int, Query(ge=1, le=10)] = 10
     ):
