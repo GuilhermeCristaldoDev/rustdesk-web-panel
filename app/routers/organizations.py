@@ -72,7 +72,7 @@ def create_organization(
     organizaton_exists = session.exec(statement).first()
 
     if organizaton_exists:
-        raise HTTPException(status_code=409, detail="Essse nome de organização já existe")
+        raise HTTPException(status_code=409, detail="Esse nome de organização já existe")
 
     db_organization = Organization.model_validate(organization)
 
