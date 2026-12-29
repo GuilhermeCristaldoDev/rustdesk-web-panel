@@ -67,7 +67,7 @@ def create_organization(
     organization: OrganizationCreate
     ):
 
-    statement = select(Organization.name).where(Organization.name == organization.name)
+    statement = select(Organization.name).where(func.lower(Organization.name) == organization.name.lower())
 
     organizaton_exists = session.exec(statement).first()
 
