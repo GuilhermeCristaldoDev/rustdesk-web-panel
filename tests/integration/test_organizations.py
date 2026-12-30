@@ -1,6 +1,7 @@
 import pytest
 from sqlmodel import select
 
+from app.models.client import Client, RustDeskId
 from app.models.organization import Organization
 
 class TestCreateOrganization:
@@ -169,6 +170,85 @@ class TestGetOrganizations:
         data = response.json()
         assert len(data) == 12
         assert data[0]["name"] == "Org 01"
+
+    @pytest.mark.parametrize("end_point", [
+        "/organizations",
+        "/organizations/list_all",
+        "/organizations/999"
+    ])
+    def test_get_and_list_all_organizations_with_unauthentidated_user(self, http_client, end_point):
+
+        response = http_client.get(end_point)
+
+        assert response.status_code == 401
+        data = response.json()
+        assert data["detail"] == "Sessão inválida ou usuário não encontrado"
+        assert "total" not in data
+        assert "items" not in data
+
+
+
+class TestDeleteOrganization:
+    def test_delete_organization_sucessfully(self, auth_http_client, session):
+        org_to_keep = Organization(name="Org Manter")
+        org_to_delete = Organization(name="Org Deletar")
+
+        session.add(org_to_keep)
+        session.add(org_to_delete)
+        session.commit()
+
+        response = auth_http_client.delete(f"/organizations/{org_to_delete.id}")
+
+        assert response.status_code == 200
+        assert response.json() == {"ok": True}
+        assert session.get(Organization, org_to_delete.id) is None
+        assert session.get(Organization, org_to_keep.id) is not None
+
+    def test_delete_inexistent_organization(self, auth_http_client):
+        response = auth_http_client.delete(f"/organizations/999")
+
+        assert response.status_code == 404
+        assert response.json()["detail"] == "Essa organização não existe"
+
+    def test_delete_organization_with_clients(self, auth_http_client, session):
+        org = Organization(name="Pantaneira Digital")
+        session.add(org)        
+        session.commit()
+        session.refresh(org)
+
+        assert org.id is not None
+
+        client = Client(id="123456789", name="Cliente 01", organization_id=org.id)
+        
+        session.add(client)
+        session.commit()
+        
+
+        response = auth_http_client.delete(f"/organizations/{org.id}")
+
+        assert response.status_code == 409
+        assert response.json()["detail"] == "Não é possivel excluir organizações que possuem clientes ativos!"
+        assert session.get(Organization, org.id) is not None
+
+    def test_delete_organization_with_unauthenticated_user(self, http_client, session):
+
+        org = Organization(name="Pantaneira Digital")
+
+        session.add(org)
+        session.commit()
+        session.refresh(org)
+
+        response = http_client.delete(f"/organizations/{org.id}")
+
+        assert response.status_code == 401
+        assert response.json()["detail"] == "Sessão inválida ou usuário não encontrado"
+        assert session.get(Organization, org.id) is not None
+
+        
+
+
+        
+
 
 
 
