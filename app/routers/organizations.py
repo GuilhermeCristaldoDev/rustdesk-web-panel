@@ -106,7 +106,7 @@ def delete_organization(
     has_client = session.exec(statement).one()
 
     if has_client:
-        raise HTTPException(status_code=409, detail="Não é possivel excluir organizações que possuem clientes ativos! ")
+        raise HTTPException(status_code=409, detail="Não é possivel excluir organizações que possuem clientes ativos!")
 
     session.delete(organization)
     session.commit()
