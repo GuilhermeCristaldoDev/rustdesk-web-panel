@@ -244,8 +244,97 @@ class TestDeleteOrganization:
         assert response.json()["detail"] == "Sessão inválida ou usuário não encontrado"
         assert session.get(Organization, org.id) is not None
 
-        
+class TestUpdateOrganization:
+    def test_update_organization_name(self, auth_http_client, session):
+        org = Organization(name="Pantaneira Digital", store_password=True)
 
+        name_to_update = "Zebra Tech"
+
+        session.add(org)
+        session.commit()
+        session.refresh(org)
+
+        response = auth_http_client.patch(f"/organizations/{org.id}", json={"name": name_to_update})
+
+        assert response.status_code == 200
+        data = response.json()
+        assert data == {"name": name_to_update, "store_password": org.store_password}
+
+    def test_ignore_update_store_password_on_update(self, auth_http_client, session):
+        org = Organization(name="Pantaneira Digital", store_password=True)
+
+        session.add(org)
+        session.commit()
+        session.refresh(org)
+
+        response = auth_http_client.patch(f"/organizations/{org.id}", json={"store_password": False})
+
+        assert response.status_code == 200
+        data = response.json()
+        assert data["name"] == "Pantaneira Digital"
+        assert data["store_password"] is True
+
+    def test_update_organization_name_to_existing_name(self, auth_http_client,session):
+        org1 = Organization(name="Pantaneira Digital")
+        org2 = Organization(name="Zebra Tech")
+
+        session.add(org1)
+        session.add(org2)
+        session.commit()
+        session.refresh(org2)
+
+        assert org2.id
+
+        response = auth_http_client.patch(f"/organizations/{org2.id}", json={"name": org1.name})
+
+        assert response.status_code == 409  
+        data = response.json()
+        assert data["detail"] == "Esse nome de organização já existe"
+        org2_db = session.get(Organization, org2.id)
+        assert org2_db.name == org2.name 
+        org1_db = session.get(Organization, org1.id)
+        assert org1_db.name == org1.name
+
+    def test_update_inexistent_organization(self, auth_http_client):
+
+        response = auth_http_client.patch(f"/organizations/999", json={"name": "Pantaneira Digital"})
+
+        assert response.status_code == 404
+        assert response.json()["detail"] == "Essa organização não existe"
+
+    @pytest.mark.parametrize("name_to_update", [
+        "pantaneira digital",
+        "Pantaneira digital",
+        "Pantaneira Digital"
+    ])
+    def test_update_organization_name_to_same_name(self, auth_http_client, session, name_to_update):
+        org = Organization(name="Pantaneira Digital")
+
+        session.add(org)
+        session.commit()
+        session.refresh(org)
+
+        response = auth_http_client.patch(f"/organizations/{org.id}", json={"name": name_to_update})
+
+        assert response.status_code == 200
+        assert response.json()["name"] == name_to_update
+
+    @pytest.mark.parametrize("payload", [
+        {"name": ""},
+        {"name": "  "},
+    ])
+    def test_update_organization_with_invalid_payload(self, auth_http_client, payload):
+
+        response = auth_http_client.patch(f"/organizations/1", json=payload)
+
+        assert response.status_code == 422
+
+    def test_update_organization_with_unauthenticated_user(self, http_client):
+
+        response = http_client.patch(f"/organizations/999", json={"name": "Pantaneira Digital"})
+
+        assert response.status_code == 401
+        assert response.json()["detail"] == "Sessão inválida ou usuário não encontrado"
 
         
 
